@@ -1,0 +1,92 @@
+cmake_minimum_required(VERSION 3.16)
+
+set(CMAKE_PREFIX_PATH "/home/rodolfo/Qt/6.10.2/gcc_64/lib/cmake")
+
+project(JWPQt VERSION 1.67 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
+
+# Ensure generated UIC headers can find project headers (e.g. japanesetextedit.h)
+set(CMAKE_INCLUDE_CURRENT_DIR ON)
+
+# Find Qt6 packages
+find_package(Qt6 REQUIRED COMPONENTS
+    Core
+    Widgets
+    Gui
+    PrintSupport
+)
+
+# Application sources
+set(SOURCES
+    main.cpp
+    mainwindow.cpp
+    mainwindow.h
+    filemanager.cpp
+    filemanager.h
+    paragraph.cpp
+    paragraph.h
+    position.cpp
+    position.h
+    japanesetextedit.cpp
+    japanesetextedit.h
+    kanainput.cpp
+    kanainput.h
+    kanjidict.h
+    dictionary.cpp
+    dictionary.h
+    candidatewindow.cpp
+    candidatewindow.h
+    undostack.cpp
+    undostack.h
+    edictdictionary.cpp
+    edictdictionary.h
+    jistable.cpp
+    jistable.h
+    kanjiinfo.cpp
+    kanjiinfo.h
+    kanjinfodata.cpp
+    kanjinfodata.h
+    kanjicountdialog.cpp
+    kanjicountdialog.h
+    findreplacedialog.cpp
+    findreplacedialog.h
+    dictionarylookup.cpp
+    dictionarylookup.h
+    wnndict.cpp
+    wnndict.h
+    moreinfodialog.cpp
+    moreinfodialog.h
+    mainwindow.ui
+)
+
+
+# Create executable
+add_executable(${PROJECT_NAME} ${SOURCES})
+
+# Link Qt6 libraries
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    Qt6::Core
+    Qt6::Widgets
+    Qt6::Gui
+    Qt6::PrintSupport
+)
+
+# Test executable for KanjiInfoData levels & lazy loading
+add_executable(test_kanjinfodata test_kanjinfodata.cpp kanjinfodata.cpp kanjinfodata.h)
+target_link_libraries(test_kanjinfodata PRIVATE Qt6::Core)
+
+# Include parent directory for future access to original source files
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/..)
+target_include_directories(test_kanjinfodata PRIVATE ${CMAKE_SOURCE_DIR}/..)
+
+# Install target
+install(TARGETS ${PROJECT_NAME}
+    RUNTIME DESTINATION bin
+    LIBRARY DESTINATION lib
+)
