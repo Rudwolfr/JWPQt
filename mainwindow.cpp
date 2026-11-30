@@ -33,6 +33,7 @@ MainWindow::MainWindow(QWidget *parent)
       m_dictLookup(nullptr),
       m_jisTable(nullptr), m_kanjiInfo(nullptr),
       m_moreInfoDialog(nullptr),
+      m_radicalLookup(nullptr),
       m_findReplaceDialog(nullptr) {
   // Load UI from mainwindow.ui
   ui->setupUi(this);
@@ -509,7 +510,33 @@ void MainWindow::toolsMoreInfo() {
 }
 
 void MainWindow::toolsRadicalLookup() {
-  statusBar()->showMessage(tr("Radical Lookup not yet implemented"), 2000);
+  // Ensure KanjiInfo panel exists (it owns the KanjiInfoData)
+  if (!m_kanjiInfo) {
+    toolsKanjiInfo();
+  }
+
+  KanjiInfoData *infoData = m_kanjiInfo ? m_kanjiInfo->infoData() : nullptr;
+  if (!infoData || !infoData->isLoaded()) {
+    QMessageBox::warning(this, tr("Radical Lookup"),
+                         tr("kanjinfo.dat is not loaded. Radical Lookup requires the kanji database."));
+    return;
+  }
+
+  if (!m_radicalLookup) {
+    m_radicalLookup = new RadicalLookup(infoData, this);
+    connect(m_radicalLookup, &RadicalLookup::kanjiSelected,
+            this, [this](QChar ch) {
+      if (m_textEdit) {
+        m_textEdit->setFocus();
+        m_textEdit->insertTextAtCursor(QString(ch));
+      }
+    });
+  }
+
+  m_radicalLookup->show();
+  m_radicalLookup->raise();
+  m_radicalLookup->activateWindow();
+  statusBar()->showMessage(tr("Radical Lookup opened"), 2000);
 }
 
 void MainWindow::toolsJISTable() {

@@ -29,7 +29,8 @@ SOURCES += \
     findreplacedialog.cpp \
     dictionarylookup.cpp \
     wnndict.cpp \
-    moreinfodialog.cpp
+    moreinfodialog.cpp \
+    radicallookup.cpp
 
 HEADERS += \
     mainwindow.h \
@@ -50,7 +51,8 @@ HEADERS += \
     findreplacedialog.h \
     dictionarylookup.h \
     wnndict.h \
-    moreinfodialog.h
+    moreinfodialog.h \
+    radicallookup.h
 
 FORMS += \
     mainwindow.ui

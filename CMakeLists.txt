@@ -62,6 +62,8 @@ set(SOURCES
     wnndict.h
     moreinfodialog.cpp
     moreinfodialog.h
+    radicallookup.cpp
+    radicallookup.h
     mainwindow.ui
 )
 

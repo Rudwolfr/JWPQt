@@ -10,6 +10,7 @@
 #include "jistable.h"
 #include "kanjiinfo.h"
 #include "moreinfodialog.h"
+#include "radicallookup.h"
 #include <QLabel>
 #include <QMainWindow>
 
@@ -116,6 +117,9 @@ private:
 
   // More Info dialog (created on demand)
   MoreInfoDialog *m_moreInfoDialog;
+
+  // Radical Lookup dialog (created on demand)
+  RadicalLookup *m_radicalLookup;
 
   // Find/Replace dialog (created on demand)
   FindReplaceDialog *m_findReplaceDialog;
