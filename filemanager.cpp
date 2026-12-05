@@ -1,11 +1,12 @@
 #include "filemanager.h"
+#include "jisencoding.h"
 #include <QByteArray>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QSettings>
 #include <QStandardPaths>
-#include <QStringDecoder>
-#include <QStringEncoder>
 #include <QTextStream>
 
 FileManager::FileManager() {}
@@ -13,73 +14,178 @@ FileManager::FileManager() {}
 FileManager::~FileManager() {}
 
 /**
- * @brief Find EDICT dictionary file in standard locations
+ * @brief Build an ordered, deduplicated list of standard data/dictionary directories
  */
-QString FileManager::findDictionaryPath() {
-  QStringList candidates;
+QStringList FileManager::standardDataDirs() {
+  QStringList raw;
 
-  // 1. Beside the application executable
+  // 0. User-configured directory from QSettings (if any)
+  QSettings settings("JWPce", "JWPQt");
+  QString customDir = settings.value("paths/dictDir").toString().trimmed();
+  if (!customDir.isEmpty()) {
+    raw << customDir;
+  }
+
+  // 1. Application directory & common subdirectories
   QString appDir = QCoreApplication::applicationDirPath();
-  candidates << appDir + "/edict";
-  candidates << appDir + "/edict2";
+  if (!appDir.isEmpty()) {
+    raw << appDir;
+    raw << appDir + "/dict";
+    raw << appDir + "/dicts";
+    raw << appDir + "/data";
 
-  // 2. User home config directory
+    // Parent directories (common for Windows CMake/Qt Creator Release/Debug builds)
+    raw << appDir + "/..";
+    raw << appDir + "/../dict";
+    raw << appDir + "/../data";
+    raw << appDir + "/../..";
+    raw << appDir + "/../../dict";
+    raw << appDir + "/../../data";
+  }
+
+  // 2. Current working directory
+  QString curDir = QDir::currentPath();
+  if (!curDir.isEmpty()) {
+    raw << curDir;
+    raw << curDir + "/dict";
+    raw << curDir + "/data";
+  }
+
+  // 3. User home directories
   QString homeDir = QDir::homePath();
-  candidates << homeDir + "/.jwpqt/edict";
-  candidates << homeDir + "/.jwpqt/edict2";
+  if (!homeDir.isEmpty()) {
+    raw << homeDir + "/.jwpqt";
+    raw << homeDir + "/JWPQt";
+    raw << homeDir + "/JWPce";
+  }
 
-  // 3. System-level dictionary paths
-  candidates << "/usr/share/jwpqt/edict";
-  candidates << "/usr/share/edict/edict";
-  candidates << "/usr/share/edict2/edict2";
-  candidates << "/usr/local/share/jwpqt/edict";
-  candidates << "/usr/local/share/edict/edict";
+  // 4. Platform standard data directories (%APPDATA%, %LOCALAPPDATA%, ProgramData on Windows)
+  raw << QStandardPaths::standardLocations(QStandardPaths::AppDataLocation);
+  raw << QStandardPaths::standardLocations(QStandardPaths::AppLocalDataLocation);
 
-  for (const QString &path : candidates) {
-    if (QFile::exists(path)) {
-      qDebug() << "FileManager::findDictionaryPath: found" << path;
-      return path;
+  QString docsDir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+  if (!docsDir.isEmpty()) {
+    raw << docsDir + "/JWPQt";
+    raw << docsDir + "/JWPce";
+  }
+
+#ifndef Q_OS_WIN
+  // 5. Unix system-level dictionary paths
+  raw << "/usr/share/jwpqt"
+      << "/usr/share/edict"
+      << "/usr/share/edict2"
+      << "/usr/share/enamdict"
+      << "/usr/local/share/jwpqt"
+      << "/usr/local/share/edict";
+#endif
+
+  // Clean and deduplicate while preserving search priority
+  QStringList dirs;
+  for (const QString &d : raw) {
+    QString cleaned = QDir::cleanPath(d);
+    if (!cleaned.isEmpty() && !dirs.contains(cleaned)) {
+      dirs << cleaned;
+    }
+  }
+  return dirs;
+}
+
+/**
+ * @brief Search standardDataDirs() for any of the given candidate filenames
+ */
+QString FileManager::findDataFile(const QStringList &fileNames,
+                                  const QString &settingsKey) {
+  if (!settingsKey.isEmpty()) {
+    QSettings settings("JWPce", "JWPQt");
+    QString savedPath = settings.value(settingsKey).toString().trimmed();
+    if (!savedPath.isEmpty()) {
+      QFileInfo fi(savedPath);
+      if (fi.exists() && fi.isFile()) {
+        qDebug() << "FileManager::findDataFile: using saved path" << savedPath;
+        return fi.absoluteFilePath();
+      }
     }
   }
 
-  qDebug() << "FileManager::findDictionaryPath: EDICT not found in standard "
-              "locations";
+  const QStringList dirs = standardDataDirs();
+  for (const QString &dir : dirs) {
+    QDir d(dir);
+    if (!d.exists()) continue;
+    for (const QString &name : fileNames) {
+      QString path = d.filePath(name);
+      QFileInfo fi(path);
+      if (fi.exists() && fi.isFile()) {
+        qDebug() << "FileManager::findDataFile: found" << fi.absoluteFilePath();
+        return fi.absoluteFilePath();
+      }
+    }
+  }
+
   return QString();
+}
+
+/**
+ * @brief Find EDICT dictionary file in standard locations
+ */
+QString FileManager::findDictionaryPath() {
+  static const QStringList names = {
+      "edict", "edict2", "edict.dic", "edict2.dic",
+      "edict.txt", "edict2.txt", "edict.euc", "edict.u8"
+  };
+  QString found = findDataFile(names, "paths/edict");
+  if (found.isEmpty()) {
+    qDebug() << "FileManager::findDictionaryPath: EDICT not found in:"
+             << standardDataDirs();
+  }
+  return found;
 }
 
 /**
  * @brief Find ENAMDICT names dictionary file in standard locations
  */
 QString FileManager::findNameDictionaryPath() {
-  QStringList candidates;
+  static const QStringList names = {
+      "enamdict", "enamdict2", "enamdict.dic", "enamdict2.dic",
+      "enamdict.txt", "enamdict2.txt", "enamdict.euc"
+  };
+  QString found = findDataFile(names, "paths/enamdict");
+  if (found.isEmpty()) {
+    qDebug() << "FileManager::findNameDictionaryPath: ENAMDICT not found in:"
+             << standardDataDirs();
+  }
+  return found;
+}
 
-  // 1. Beside the application executable
-  QString appDir = QCoreApplication::applicationDirPath();
-  candidates << appDir + "/enamdict";
-  candidates << appDir + "/enamdict2";
-
-  // 2. User home config directory
-  QString homeDir = QDir::homePath();
-  candidates << homeDir + "/.jwpqt/enamdict";
-  candidates << homeDir + "/.jwpqt/enamdict2";
-
-  // 3. System-level dictionary paths
-  candidates << "/usr/share/jwpqt/enamdict";
-  candidates << "/usr/share/edict/enamdict";
-  candidates << "/usr/share/enamdict/enamdict";
-  candidates << "/usr/local/share/jwpqt/enamdict";
-  candidates << "/usr/local/share/edict/enamdict";
-
-  for (const QString &path : candidates) {
-    if (QFile::exists(path)) {
-      qDebug() << "FileManager::findNameDictionaryPath: found" << path;
-      return path;
+/**
+ * @brief Find matching wnn.dat and wnn.dix files in standard locations
+ */
+bool FileManager::findWnnPaths(QString &datPath, QString &dixPath) {
+  const QStringList dirs = standardDataDirs();
+  for (const QString &dir : dirs) {
+    QDir d(dir);
+    if (!d.exists()) continue;
+    QString dat = d.filePath("wnn.dat");
+    QString dix = d.filePath("wnn.dix");
+    if (QFileInfo(dat).isFile() && QFileInfo(dix).isFile()) {
+      datPath = QFileInfo(dat).absoluteFilePath();
+      dixPath = QFileInfo(dix).absoluteFilePath();
+      qDebug() << "FileManager::findWnnPaths: found" << datPath << "and" << dixPath;
+      return true;
     }
   }
+  qDebug() << "FileManager::findWnnPaths: wnn.dat/wnn.dix not found";
+  return false;
+}
 
-  qDebug() << "FileManager::findNameDictionaryPath: ENAMDICT not found in "
-              "standard locations";
-  return QString();
+/**
+ * @brief Find kanjinfo.dat in standard locations
+ */
+QString FileManager::findKanjiInfoPath() {
+  QString found = findDataFile({"kanjinfo.dat"}, "paths/kanjinfo");
+  if (found.isEmpty()) {
+    qDebug() << "FileManager::findKanjiInfoPath: kanjinfo.dat not found";
+  }
+  return found;
 }
 
 /**
@@ -281,26 +387,12 @@ bool FileManager::loadUTF16(const QByteArray &data, QString &content) {
 }
 
 bool FileManager::loadShiftJIS(const QByteArray &data, QString &content) {
-  QStringDecoder decoder("Shift_JIS");
-  if (decoder.isValid()) {
-    content = decoder(data);
-    return true;
-  }
-  // Fallback if ICU is not available
-  qWarning() << "FileManager: Shift_JIS decoder not available, using UTF-8";
-  content = QString::fromUtf8(data);
+  content = JisEncoding::decodeShiftJis(data);
   return true;
 }
 
 bool FileManager::loadEUCJP(const QByteArray &data, QString &content) {
-  QStringDecoder decoder("EUC-JP");
-  if (decoder.isValid()) {
-    content = decoder(data);
-    return true;
-  }
-  // Fallback if ICU is not available
-  qWarning() << "FileManager: EUC-JP decoder not available, using UTF-8";
-  content = QString::fromUtf8(data);
+  content = JisEncoding::decodeEucJp(data);
   return true;
 }
 
@@ -339,24 +431,12 @@ bool FileManager::saveUTF16(const QString &content, QByteArray &data) {
 }
 
 bool FileManager::saveShiftJIS(const QString &content, QByteArray &data) {
-  QStringEncoder encoder("Shift_JIS");
-  if (encoder.isValid()) {
-    data = encoder(content);
-    return true;
-  }
-  qWarning() << "FileManager: Shift_JIS encoder not available, using UTF-8";
-  data = content.toUtf8();
+  data = JisEncoding::encodeShiftJis(content);
   return true;
 }
 
 bool FileManager::saveEUCJP(const QString &content, QByteArray &data) {
-  QStringEncoder encoder("EUC-JP");
-  if (encoder.isValid()) {
-    data = encoder(content);
-    return true;
-  }
-  qWarning() << "FileManager: EUC-JP encoder not available, using UTF-8";
-  data = content.toUtf8();
+  data = JisEncoding::encodeEucJp(content);
   return true;
 }
 

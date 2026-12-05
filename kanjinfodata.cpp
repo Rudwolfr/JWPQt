@@ -8,9 +8,9 @@
 //===================================================================//
 
 #include "kanjinfodata.h"
+#include "jisencoding.h"
 #include <QDebug>
 #include <QFile>
-#include <QStringConverter>
 
 //===================================================================
 //  Magic number for kanjinfo.dat file validation
@@ -173,42 +173,7 @@ bool KanjiInfoData::loadFile(const QString &path) {
 //  its Unicode equivalent, then build a reverse map.
 //-------------------------------------------------------------------
 void KanjiInfoData::buildUnicodeToJisMap() {
-  m_unicodeToJis.clear();
-
-  // We use QStringDecoder for ISO-2022-JP to map JIS to Unicode.
-  // JIS X 0208 covers rows 0x21-0x74, cells 0x21-0x7E.
-  // Each row+cell maps to a unique character.
-  //
-  // We'll build the mapping by encoding each JIS point as a
-  // 2-byte EUC-JP sequence (JIS + 0x8080) and decoding it.
-
-  auto decoder = QStringDecoder("EUC-JP");
-  if (!decoder.isValid()) {
-    qWarning() << "KanjiInfoData: EUC-JP decoder not available (ICU not linked?)";
-    // Without ICU the string-name codec won't resolve; the panel will
-    // still work but cannot map Unicode characters to kanjinfo.dat indices.
-    return;
-  }
-
-  for (int row = 0x21; row <= 0x74; row++) {
-    for (int cell = 0x21; cell <= 0x7E; cell++) {
-      // EUC-JP encoding: row|0x80, cell|0x80
-      char eucBytes[2];
-      eucBytes[0] = static_cast<char>(row | 0x80);
-      eucBytes[1] = static_cast<char>(cell | 0x80);
-
-      QByteArrayView eucBa(eucBytes, 2);
-
-      auto freshDecoder = QStringDecoder("EUC-JP");
-      QString result = freshDecoder(eucBa);
-
-      if (!result.isEmpty() && result[0].unicode() != 0xFFFD) {
-        quint16 jisCode = (row << 8) | cell;
-        ushort  uniCode = result[0].unicode();
-        m_unicodeToJis[uniCode] = jisCode;
-      }
-    }
-  }
+  JisEncoding::populateUnicodeToJisMap(m_unicodeToJis);
 
   qDebug() << "KanjiInfoData: Built Unicode→JIS map with"
            << m_unicodeToJis.size() << "entries";

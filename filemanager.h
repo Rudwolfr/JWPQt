@@ -70,24 +70,48 @@ public:
   static QString fileTypeName(FileType type);
 
   /**
+   * @brief Return ordered candidate directories for dictionaries and data files
+   *
+   * Covers Windows (application dir, parent build dirs, %APPDATA%, Documents),
+   * user config directories (~/.jwpqt, ~/JWPQt), current working directory,
+   * and Unix system paths (/usr/share/...).
+   */
+  static QStringList standardDataDirs();
+
+  /**
+   * @brief Search standardDataDirs() for any of the given filenames
+   * @param fileNames   Candidate file names to test in priority order
+   * @param settingsKey Optional QSettings key storing a user-chosen file path
+   * @return Full path to the first matching file, or empty string
+   */
+  static QString findDataFile(const QStringList &fileNames,
+                              const QString &settingsKey = QString());
+
+  /**
    * @brief Search standard locations for the EDICT dictionary file
    * @return Path to EDICT file, or empty string if not found
-   *
-   * Search order:
-   *   1. <app dir>/edict
-   *   2. ~/.jwpqt/edict
-   *   3. /usr/share/jwpqt/edict
-   *   4. /usr/share/edict/edict
    */
   static QString findDictionaryPath();
 
   /**
    * @brief Search standard locations for the ENAMDICT names dictionary file
    * @return Path to ENAMDICT file, or empty string if not found
-   *
-   * Search order mirrors findDictionaryPath() but looks for enamdict.
    */
   static QString findNameDictionaryPath();
+
+  /**
+   * @brief Search standard locations for matching wnn.dat and wnn.dix files
+   * @param datPath Output path to wnn.dat
+   * @param dixPath Output path to wnn.dix
+   * @return true if both files were found in the same directory
+   */
+  static bool findWnnPaths(QString &datPath, QString &dixPath);
+
+  /**
+   * @brief Search standard locations for kanjinfo.dat
+   * @return Path to kanjinfo.dat, or empty string if not found
+   */
+  static QString findKanjiInfoPath();
 
   /**
    * @brief Get the last error message

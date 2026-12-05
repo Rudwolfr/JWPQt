@@ -1,8 +1,8 @@
 #include "edictdictionary.h"
+#include "jisencoding.h"
 #include <QDebug>
 #include <QFile>
 #include <QRegularExpression>
-#include <QStringDecoder>
 #include <QTextStream>
 
 EdictDictionary::EdictDictionary() : m_loaded(false), m_entryCount(0) {}
@@ -51,6 +51,10 @@ static bool containsJapanese(const QString &s) {
  * to EUC-JP decoding via QStringDecoder (backed by ICU).
  */
 bool EdictDictionary::loadFromFile(const QString &filepath) {
+  m_entries.clear();
+  m_entryCount = 0;
+  m_loaded = false;
+
   QFile file(filepath);
   if (!file.open(QIODevice::ReadOnly)) {
     qWarning() << "EdictDictionary: cannot open" << filepath;
@@ -113,43 +117,34 @@ bool EdictDictionary::loadFromFile(const QString &filepath) {
   if (utf8Valid) {
     allText = QString::fromUtf8(rawData);
     qDebug() << "EdictDictionary: file is valid UTF-8";
-  }
+  } else {
+    // --- Attempt 2: Decode as EUC-JP (with built-in non-ICU fallback for Windows) ---
+    qDebug() << "EdictDictionary: decoding as EUC-JP for" << filepath;
+    allText = JisEncoding::decodeEucJp(rawData);
 
-  // --- Attempt 2: EUC-JP via QStringDecoder (ICU-backed) ---
-  if (!utf8Valid) {
-    qDebug() << "EdictDictionary: UTF-8 did not produce Japanese text,"
-                " trying EUC-JP for" << filepath;
-
-    QStringDecoder eucDecoder("EUC-JP");
-    if (eucDecoder.isValid()) {
-      allText = eucDecoder(rawData);
-      qDebug() << "EdictDictionary: decoded as EUC-JP";
-    } else {
-      // Last resort: try Shift_JIS
-      QStringDecoder sjisDecoder("Shift_JIS");
-      if (sjisDecoder.isValid()) {
-        allText = sjisDecoder(rawData);
-        qDebug() << "EdictDictionary: EUC-JP decoder unavailable,"
-                    " decoded as Shift_JIS";
-      } else {
-        qWarning() << "EdictDictionary: no EUC-JP or Shift_JIS decoder"
-                       " available — kanji will be garbled";
-        // Keep the UTF-8 version as-is (better than nothing)
+    // If EUC-JP produced no Japanese characters, try Shift-JIS as fallback
+    if (!containsJapanese(allText.left(4096))) {
+      QString sjisText = JisEncoding::decodeShiftJis(rawData);
+      if (containsJapanese(sjisText.left(4096))) {
+        allText = sjisText;
+        qDebug() << "EdictDictionary: decoded as Shift_JIS";
       }
     }
-  } else {
-    qDebug() << "EdictDictionary: file is valid UTF-8";
   }
 
   // --- Parse lines ---
   int lineCount = 0;
   QStringList lines = allText.split('\n', Qt::SkipEmptyParts);
 
-  for (const QString &line : lines) {
-    if (line.startsWith('#') || line.trimmed().isEmpty()) {
+  for (QString line : lines) {
+    if (line.endsWith('\r')) {
+      line.chop(1);
+    }
+    QString trimmed = line.trimmed();
+    if (trimmed.isEmpty() || trimmed.startsWith('#')) {
       continue;
     }
-    parseEdictLine(line);
+    parseEdictLine(trimmed);
     lineCount++;
   }
 

@@ -29,6 +29,8 @@ set(SOURCES
     mainwindow.h
     filemanager.cpp
     filemanager.h
+    jisencoding.cpp
+    jisencoding.h
     paragraph.cpp
     paragraph.h
     position.cpp
@@ -80,7 +82,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 )
 
 # Test executable for KanjiInfoData levels & lazy loading
-add_executable(test_kanjinfodata test_kanjinfodata.cpp kanjinfodata.cpp kanjinfodata.h)
+add_executable(test_kanjinfodata test_kanjinfodata.cpp kanjinfodata.cpp kanjinfodata.h jisencoding.cpp jisencoding.h)
 target_link_libraries(test_kanjinfodata PRIVATE Qt6::Core)
 
 # Include parent directory for future access to original source files

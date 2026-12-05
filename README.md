@@ -119,4 +119,4 @@ Free software under the GNU General Public License (same as the original JWPce)
 
 Copyright © Glenn Rosenthal, 1998-2005 (original JWPce)
 
-## Made using AI Claude Opus 4.6 and Gemini 4 Hydrogen
+Made using AI Claude Opus 4.6 and Gemini 4 Hydrogen

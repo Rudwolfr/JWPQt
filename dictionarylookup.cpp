@@ -184,7 +184,8 @@ void DictionaryLookup::setSearchText(const QString &text) {
  */
 void DictionaryLookup::performSearch() {
   if (!m_dict && !m_nameDict) {
-    m_statusLabel->setText(tr("No dictionary loaded"));
+    m_statusLabel->setText(
+        tr("No dictionary loaded — use Tools → Load Dictionary... or place 'edict' beside the executable"));
     return;
   }
 

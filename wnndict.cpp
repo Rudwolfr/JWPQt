@@ -9,9 +9,9 @@
 //===================================================================//
 
 #include "wnndict.h"
+#include "jisencoding.h"
 #include <QDebug>
 #include <QFile>
-#include <QStringDecoder>
 #include <cstring>
 
 //===================================================================
@@ -423,20 +423,12 @@ bool WnnDictionary::testEndings(char dictEnding, char userEnding,
  * We use QStringDecoder to convert from EUC-JP to Unicode.
  */
 QChar WnnDictionary::decodeWnnKanji(unsigned char hi, unsigned char lo) const {
-  // The bytes are already in EUC-JP format (high bit set)
-  char eucBytes[2] = {static_cast<char>(hi), static_cast<char>(lo)};
-  QStringDecoder decoder("EUC-JP");
-
-  if (decoder.isValid()) {
-    QString decoded = decoder(QByteArray(eucBytes, 2));
-    if (!decoded.isEmpty()) {
-      return decoded[0];
-    }
+  QChar decoded = JisEncoding::decodeEucJpPair(hi, lo);
+  if (!decoded.isNull()) {
+    return decoded;
   }
 
   // Fallback: strip 0x80 and try to construct JIS code
-  // JIS = ((hi & 0x7F) << 8) | (lo & 0x7F)
-  // This won't give Unicode but is a last resort
   return QChar(((hi & 0x7F) << 8) | (lo & 0x7F));
 }
 

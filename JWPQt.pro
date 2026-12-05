@@ -14,6 +14,7 @@ SOURCES += \
     main.cpp \
     mainwindow.cpp \
     filemanager.cpp \
+    jisencoding.cpp \
     paragraph.cpp \
     position.cpp \
     japanesetextedit.cpp \
@@ -35,6 +36,7 @@ SOURCES += \
 HEADERS += \
     mainwindow.h \
     filemanager.h \
+    jisencoding.h \
     paragraph.h \
     position.h \
     japanesetextedit.h \

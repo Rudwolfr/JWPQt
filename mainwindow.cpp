@@ -382,6 +382,7 @@ void MainWindow::setModeJASCII() {
 void MainWindow::toolsDictionary() {
   if (!m_dictLookup) {
     m_dictLookup = new DictionaryLookup(this);
+    m_dictLookup->setObjectName("DictionaryLookupDock");
     addDockWidget(Qt::BottomDockWidgetArea, m_dictLookup);
 
     // Pass the currently-loaded dictionaries
@@ -409,23 +410,14 @@ void MainWindow::toolsDictionary() {
 void MainWindow::toolsKanjiInfo() {
   if (!m_kanjiInfo) {
     m_kanjiInfo = new KanjiInfo(this);
+    m_kanjiInfo->setObjectName("KanjiInfoDock");
     addDockWidget(Qt::RightDockWidgetArea, m_kanjiInfo);
 
     // Load kanjinfo.dat from standard search paths
-    QString appDir = QCoreApplication::applicationDirPath();
-    QStringList searchDirs;
-    searchDirs << appDir
-               << QDir::homePath() + "/.jwpqt"
-               << "/usr/share/jwpqt"
-               << "/usr/local/share/jwpqt";
-
-    for (const QString &dir : searchDirs) {
-      QString datPath = dir + "/kanjinfo.dat";
-      if (QFile::exists(datPath)) {
-        if (m_kanjiInfo->loadInfoFile(datPath)) {
-          qDebug() << "Loaded kanjinfo.dat from" << datPath;
-        }
-        break;
+    QString datPath = FileManager::findKanjiInfoPath();
+    if (!datPath.isEmpty()) {
+      if (m_kanjiInfo->loadInfoFile(datPath)) {
+        qDebug() << "Loaded kanjinfo.dat from" << datPath;
       }
     }
 
@@ -601,27 +593,8 @@ void MainWindow::helpAbout() {
  */
 void MainWindow::loadDictionary() {
   // --- Load WNN dictionary for kana-to-kanji conversion ---
-  QString appDir = QCoreApplication::applicationDirPath();
   QString wnnDatPath, wnnDixPath;
-
-  // Search for wnn.dat/wnn.dix in standard locations
-  QStringList wnnSearchDirs;
-  wnnSearchDirs << appDir
-                << QDir::homePath() + "/.jwpqt"
-                << "/usr/share/jwpqt"
-                << "/usr/local/share/jwpqt";
-
-  for (const QString &dir : wnnSearchDirs) {
-    QString dat = dir + "/wnn.dat";
-    QString dix = dir + "/wnn.dix";
-    if (QFile::exists(dat) && QFile::exists(dix)) {
-      wnnDatPath = dat;
-      wnnDixPath = dix;
-      break;
-    }
-  }
-
-  if (!wnnDatPath.isEmpty()) {
+  if (FileManager::findWnnPaths(wnnDatPath, wnnDixPath)) {
     statusBar()->showMessage(tr("Loading WNN dictionary..."));
     QApplication::processEvents();
 
@@ -701,9 +674,10 @@ void MainWindow::loadDictionary() {
  * @brief Let user pick a dictionary file manually
  */
 void MainWindow::loadDictionaryFromFile() {
+  QString startDir = QCoreApplication::applicationDirPath();
   QString fileName = QFileDialog::getOpenFileName(
-      this, tr("Open Dictionary File"), QDir::homePath(),
-      tr("EDICT Files (edict edict2 *.dict);;All Files (*)"));
+      this, tr("Open Dictionary File"), startDir,
+      tr("EDICT Files (edict edict2 enamdict *.dict *.dic *.txt);;All Files (*)"));
 
   if (fileName.isEmpty()) {
     return;
@@ -717,10 +691,34 @@ void MainWindow::loadDictionaryFromFile() {
   QApplication::processEvents();
 
   if (m_edictDict->loadFromFile(fileName)) {
-    m_textEdit->setDictionary(m_edictDict);
+    if (!m_wnnDict) {
+      m_textEdit->setDictionary(m_edictDict);
+    }
     if (m_dictLookup) {
       m_dictLookup->setDictionary(m_edictDict);
     }
+
+    // Persist chosen dictionary path & folder for future launches
+    QSettings settings("JWPce", "JWPQt");
+    settings.setValue("paths/edict", fileName);
+    settings.setValue("paths/dictDir", QFileInfo(fileName).absolutePath());
+
+    // Also try loading ENAMDICT from the newly configured folder if not yet loaded
+    if (!m_enamdictDict) {
+      QString nameDictPath = FileManager::findNameDictionaryPath();
+      if (!nameDictPath.isEmpty()) {
+        m_enamdictDict = new EdictDictionary();
+        if (m_enamdictDict->loadFromFile(nameDictPath)) {
+          if (m_dictLookup) {
+            m_dictLookup->setNameDictionary(m_enamdictDict);
+          }
+        } else {
+          delete m_enamdictDict;
+          m_enamdictDict = nullptr;
+        }
+      }
+    }
+
     statusBar()->showMessage(
         tr("Dictionary loaded: %1 entries").arg(m_edictDict->entryCount()), 5000);
   } else {
