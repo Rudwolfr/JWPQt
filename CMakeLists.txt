@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
 
-set(CMAKE_PREFIX_PATH "/home/rodolfo/Qt/6.10.2/gcc_64/lib/cmake")
+if(NOT CMAKE_CROSSCOMPILING AND NOT DEFINED CMAKE_PREFIX_PATH
+   AND EXISTS "/home/rodolfo/Qt/6.10.2/gcc_64/lib/cmake")
+    set(CMAKE_PREFIX_PATH "/home/rodolfo/Qt/6.10.2/gcc_64/lib/cmake")
+endif()
 
 project(JWPQt VERSION 1.67 LANGUAGES CXX)
 
@@ -76,9 +79,18 @@ set(SOURCES
     mainwindow.ui
 )
 
+if(WIN32)
+    list(APPEND SOURCES jwpqt.rc)
+endif()
 
 # Create executable
 add_executable(${PROJECT_NAME} ${SOURCES})
+
+if(WIN32)
+    set_target_properties(${PROJECT_NAME} PROPERTIES
+        WIN32_EXECUTABLE TRUE
+    )
+endif()
 
 # Link Qt6 libraries
 target_link_libraries(${PROJECT_NAME} PRIVATE
@@ -92,6 +104,14 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 add_executable(test_kanjinfodata test_kanjinfodata.cpp kanjinfodata.cpp kanjinfodata.h jisencoding.cpp jisencoding.h)
 target_link_libraries(test_kanjinfodata PRIVATE Qt6::Core)
 
+if(MINGW)
+    option(JWPQT_MINGW_STATIC_RUNTIME "Link GCC/libstdc++ runtime statically on MinGW" ON)
+    if(JWPQT_MINGW_STATIC_RUNTIME)
+        target_link_options(${PROJECT_NAME} PRIVATE -static-libgcc -static-libstdc++)
+        target_link_options(test_kanjinfodata PRIVATE -static-libgcc -static-libstdc++)
+    endif()
+endif()
+
 # Include parent directory for future access to original source files
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_SOURCE_DIR}/..)
 target_include_directories(test_kanjinfodata PRIVATE ${CMAKE_SOURCE_DIR}/..)
@@ -101,3 +121,4 @@ install(TARGETS ${PROJECT_NAME}
     RUNTIME DESTINATION bin
     LIBRARY DESTINATION lib
 )
+install(FILES wnn.dat wnn.dix DESTINATION bin)

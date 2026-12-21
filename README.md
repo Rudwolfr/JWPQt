@@ -109,6 +109,25 @@ make
 ./JWPQt
 ```
 
+### Option 3: Cross-Compile for Windows (from Linux)
+
+Install the MinGW-w64 cross-compiler and download a Windows Qt6 MinGW SDK (e.g. with `aqtinstall`):
+
+```bash
+sudo apt update
+sudo apt install g++-mingw-w64-x86-64 cmake
+pip install aqtinstall
+aqt install-qt windows desktop 6.10.2 win64_mingw -O ~/Qt-win
+```
+
+Then run the cross-compile & packaging script:
+
+```bash
+QT_WIN_PREFIX=~/Qt-win/6.10.2/mingw_64 ./scripts/build-windows.sh
+```
+
+The standalone Windows folder (`JWPQt.exe`, Qt DLLs, plugins, translations, `wnn.dat`/`wnn.dix`) will be staged in `dist/JWPQt-win64/`. Automated Windows x64 builds are also configured via GitHub Actions in `.github/workflows/build-windows.yml`.
+
 ## Windows→Qt6 Conversion
 
 | Windows API | Qt6 Equivalent |

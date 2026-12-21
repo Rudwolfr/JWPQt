@@ -1,0 +1,58 @@
+name: Build Windows x64
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC 2022
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Qt 6.10.2 (MSVC 2022 x64)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.10.2'
+          arch: 'win64_msvc2022_64'
+
+      - name: Configure CMake
+        run: cmake -S . -B build-win -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build JWPQt.exe & tests
+        run: cmake --build build-win --parallel
+
+      - name: Run unit tests
+        run: |
+          copy wnn.dat build-win\wnn.dat
+          copy wnn.dix build-win\wnn.dix
+          if (Test-Path kanjinfo.dat) { .\build-win\test_kanjinfodata.exe }
+
+      - name: Package Windows release
+        shell: pwsh
+        run: |
+          $dist = "dist\JWPQt-win64"
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          Copy-Item "build-win\JWPQt.exe" $dist
+          Copy-Item "wnn.dat", "wnn.dix" $dist
+          Copy-Item "README.md" $dist
+          windeployqt --release --no-translations "$dist\JWPQt.exe"
+          New-Item -ItemType Directory -Force -Path "$dist\translations" | Out-Null
+          Copy-Item "translations\jwpqt_es_MX.qm" "$dist\translations\"
+          if (Test-Path "$env:Qt6_DIR\translations\qtbase_es.qm") {
+            Copy-Item "$env:Qt6_DIR\translations\qtbase_es.qm" "$dist\translations\"
+          }
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: JWPQt-win64
+          path: dist/JWPQt-win64/

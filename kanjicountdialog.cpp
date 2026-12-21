@@ -10,6 +10,7 @@
 #include "kanjicountdialog.h"
 #include "kanjinfodata.h"
 
+#include <algorithm>
 #include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QFont>

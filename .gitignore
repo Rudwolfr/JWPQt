@@ -1,6 +1,8 @@
-# Build directories
+# Build & distribution directories
 build/
+build-win/
 build_qmake/
+dist/
 
 # Qt Creator user-specific files
 *.pro.user

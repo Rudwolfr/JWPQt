@@ -1,5 +1,6 @@
 #include "edictdictionary.h"
 #include "jisencoding.h"
+#include <algorithm>
 #include <QDebug>
 #include <QFile>
 #include <QRegularExpression>

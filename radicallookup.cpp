@@ -7,6 +7,7 @@
 //===================================================================//
 
 #include "radicallookup.h"
+#include <algorithm>
 #include <QApplication>
 #include <QFont>
 #include <QGroupBox>
