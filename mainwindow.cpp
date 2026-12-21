@@ -10,11 +10,17 @@
 #include <QFileInfo>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QPrintDialog>
+#include <QPrintPreviewDialog>
+#include <QPrinter>
+#include <QProcess>
 #include <QProgressDialog>
 #include <QSettings>
 #include <QStatusBar>
+#include <QTextDocument>
 #include <QTimer>
 #include <QToolBar>
 
@@ -34,16 +40,74 @@ MainWindow::MainWindow(QWidget *parent)
       m_jisTable(nullptr), m_kanjiInfo(nullptr),
       m_moreInfoDialog(nullptr),
       m_radicalLookup(nullptr),
-      m_findReplaceDialog(nullptr) {
+      m_kanjiBar(nullptr),
+      m_findReplaceDialog(nullptr),
+      m_recentFilesMenu(nullptr) {
   // Load UI from mainwindow.ui
   ui->setupUi(this);
 
   // The central widget is a promoted JapaneseTextEdit in the .ui
   m_textEdit = ui->textEdit;
 
-  // Connect widget signals to status bar updates
+  // Create and attach the Kanji Bar toolbar below main toolbars
+  m_kanjiBar = new KanjiBar(this);
+  addToolBarBreak(Qt::TopToolBarArea);
+  addToolBar(Qt::TopToolBarArea, m_kanjiBar);
+
+  // Connect widget signals to status bar, mode actions, and title updates
   connect(m_textEdit, &JapaneseTextEdit::inputModeChanged, this,
-          [this]() { m_statusMode->setText(m_textEdit->inputModeName()); });
+          [this](JapaneseTextEdit::InputMode mode) {
+    m_statusMode->setText(m_textEdit->inputModeName());
+    if (mode == JapaneseTextEdit::MODE_KANJI) {
+      ui->actionModeKanji->setChecked(true);
+    } else if (mode == JapaneseTextEdit::MODE_JASCII) {
+      ui->actionModeJASCII->setChecked(true);
+    } else {
+      ui->actionModeASCII->setChecked(true);
+    }
+  });
+  connect(m_textEdit, &JapaneseTextEdit::cursorPositionChanged,
+          this, &MainWindow::updateStatusPosition);
+  connect(m_textEdit, &JapaneseTextEdit::modificationChanged, this,
+          [this](bool) { updateWindowTitle(); });
+
+  // Connect Kanji Bar <-> editor conversion & quick-insert signals
+  connect(m_textEdit, &JapaneseTextEdit::conversionStarted,
+          m_kanjiBar, &KanjiBar::showCandidates);
+  connect(m_textEdit, &JapaneseTextEdit::conversionCandidateChanged,
+          m_kanjiBar, &KanjiBar::setSelectedIndex);
+  connect(m_textEdit, &JapaneseTextEdit::conversionCommitted,
+          this, [this](const QString &text) {
+    if (m_kanjiBar) {
+      m_kanjiBar->addRecentKanji(text);
+      m_kanjiBar->clearConversion();
+    }
+  });
+  connect(m_textEdit, &JapaneseTextEdit::conversionCancelled,
+          m_kanjiBar, &KanjiBar::clearConversion);
+
+  connect(m_kanjiBar, &KanjiBar::candidateSelected,
+          m_textEdit, &JapaneseTextEdit::selectConversionCandidate);
+  connect(m_kanjiBar, &KanjiBar::prevCandidateRequested,
+          m_textEdit, &JapaneseTextEdit::previousConversionCandidate);
+  connect(m_kanjiBar, &KanjiBar::nextCandidateRequested,
+          m_textEdit, &JapaneseTextEdit::nextConversionCandidate);
+  connect(m_kanjiBar, &KanjiBar::commitRequested,
+          m_textEdit, &JapaneseTextEdit::acceptConversion);
+  connect(m_kanjiBar, &KanjiBar::cancelRequested,
+          m_textEdit, &JapaneseTextEdit::rejectConversion);
+  connect(m_kanjiBar, &KanjiBar::kanjiInsertRequested,
+          this, [this](const QString &text) {
+    if (m_textEdit && !text.isEmpty()) {
+      m_textEdit->setFocus();
+      m_textEdit->insertTextAtCursor(text);
+      if (m_kanjiBar) {
+        m_kanjiBar->addRecentKanji(text);
+      }
+    }
+  });
+  connect(m_kanjiBar, &QToolBar::visibilityChanged,
+          ui->actionViewKanjiBar, &QAction::setChecked);
 
   // Connect all .ui actions to slots
   connectActions();
@@ -51,14 +115,22 @@ MainWindow::MainWindow(QWidget *parent)
   // Create status bar widgets (not handled by .ui)
   createStatusBar();
 
-  // Load settings
-  readSettings();
-
-  // Load EDICT dictionary in background
-  QTimer::singleShot(100, this, &MainWindow::loadDictionary);
-
   // Set initial window size
   resize(800, 600);
+
+  // Load settings (must come after resize/toolbars/statusBar are created)
+  readSettings();
+
+  // Auto-open Kanji Info panel if configured
+  {
+    QSettings settings("JWPce", "JWPQt");
+    if (settings.value("ui/openKanjiInfoOnStart", false).toBool()) {
+      QTimer::singleShot(50, this, &MainWindow::toolsKanjiInfo);
+    }
+    if (settings.value("dict/autoLoad", true).toBool()) {
+      QTimer::singleShot(100, this, &MainWindow::loadDictionary);
+    }
+  }
 }
 
 MainWindow::~MainWindow() {
@@ -74,6 +146,10 @@ MainWindow::~MainWindow() {
  * Replaces WM_CLOSE handling in original window procedure
  */
 void MainWindow::closeEvent(QCloseEvent *event) {
+  if (!maybeSave()) {
+    event->ignore();
+    return;
+  }
   writeSettings();
   event->accept();
 }
@@ -94,6 +170,27 @@ void MainWindow::connectActions() {
   connect(ui->actionClose, &QAction::triggered, this, &MainWindow::fileClose);
   connect(ui->actionExit, &QAction::triggered, this, &MainWindow::fileExit);
 
+  // Print & Print Preview (added to File menu + toolbar)
+  QAction *actionPrint = new QAction(QIcon::fromTheme("document-print"),
+                                     tr("&Print..."), this);
+  actionPrint->setShortcut(QKeySequence::Print);
+  actionPrint->setStatusTip(tr("Print the current document"));
+  connect(actionPrint, &QAction::triggered, this, &MainWindow::filePrint);
+
+  QAction *actionPrintPreview = new QAction(
+      QIcon::fromTheme("document-print-preview"), tr("Print Pre&view..."), this);
+  actionPrintPreview->setStatusTip(tr("Preview printed pages"));
+  connect(actionPrintPreview, &QAction::triggered,
+          this, &MainWindow::filePrintPreview);
+
+  m_recentFilesMenu = new QMenu(tr("Recent &Files"), this);
+  ui->menuFile->insertMenu(ui->actionClose, m_recentFilesMenu);
+  ui->menuFile->insertSeparator(ui->actionClose);
+  ui->menuFile->insertAction(ui->actionClose, actionPrint);
+  ui->menuFile->insertAction(ui->actionClose, actionPrintPreview);
+  ui->menuFile->insertSeparator(ui->actionClose);
+  ui->fileToolBar->addAction(actionPrint);
+
   // ---- Edit ----
   connect(ui->actionUndo, &QAction::triggered, this, &MainWindow::editUndo);
   connect(ui->actionRedo, &QAction::triggered, this, &MainWindow::editRedo);
@@ -105,6 +202,33 @@ void MainWindow::connectActions() {
   connect(ui->actionFind, &QAction::triggered, this, &MainWindow::editFind);
   connect(ui->actionReplace, &QAction::triggered,
           this, &MainWindow::editReplace);
+
+  // JWPce Convert submenu (Hiragana / Katakana / Full-Width / Half-Width)
+  QMenu *convertMenu = new QMenu(tr("&Convert"), this);
+  QAction *actionToHiragana = convertMenu->addAction(tr("To &Hiragana"));
+  actionToHiragana->setStatusTip(tr("Convert selected katakana or romaji to hiragana"));
+  connect(actionToHiragana, &QAction::triggered,
+          this, &MainWindow::editConvertToHiragana);
+
+  QAction *actionToKatakana = convertMenu->addAction(tr("To &Katakana"));
+  actionToKatakana->setStatusTip(tr("Convert selected hiragana or romaji to katakana"));
+  connect(actionToKatakana, &QAction::triggered,
+          this, &MainWindow::editConvertToKatakana);
+
+  convertMenu->addSeparator();
+
+  QAction *actionToFullWidth = convertMenu->addAction(tr("To &Full-Width (JASCII)"));
+  actionToFullWidth->setStatusTip(tr("Convert selected half-width ASCII to full-width"));
+  connect(actionToFullWidth, &QAction::triggered,
+          this, &MainWindow::editConvertToFullWidth);
+
+  QAction *actionToHalfWidth = convertMenu->addAction(tr("To H&alf-Width (ASCII)"));
+  actionToHalfWidth->setStatusTip(tr("Convert selected full-width ASCII to half-width"));
+  connect(actionToHalfWidth, &QAction::triggered,
+          this, &MainWindow::editConvertToHalfWidth);
+
+  ui->menuEdit->insertMenu(ui->actionFind, convertMenu);
+  ui->menuEdit->insertSeparator(ui->actionFind);
 
   // ---- View ----
   connect(ui->actionViewToolbar, &QAction::triggered,
@@ -119,6 +243,9 @@ void MainWindow::connectActions() {
   modeGroup->addAction(ui->actionModeKanji);
   modeGroup->addAction(ui->actionModeASCII);
   modeGroup->addAction(ui->actionModeJASCII);
+
+  ui->actionModeASCII->setShortcut(QKeySequence(tr("F5")));
+  ui->actionModeJASCII->setShortcut(QKeySequence(tr("F6")));
 
   connect(ui->actionModeKanji, &QAction::triggered,
           this, &MainWindow::setModeKanji);
@@ -154,9 +281,16 @@ void MainWindow::connectActions() {
   actionDictLookup->setShortcut(QKeySequence(tr("Ctrl+D")));
   actionDictLookup->setStatusTip(tr("Open EDICT dictionary lookup panel"));
   ui->menuTools->insertAction(ui->actionLoadDictionary, actionDictLookup);
+
+  QAction *actionLookupSel = new QAction(tr("Lookup &Selection in Dictionary"), this);
+  actionLookupSel->setShortcut(QKeySequence(tr("Ctrl+Shift+D")));
+  actionLookupSel->setStatusTip(tr("Look up selected text or character at cursor in Dictionary Lookup"));
+  ui->menuTools->insertAction(ui->actionLoadDictionary, actionLookupSel);
   ui->menuTools->insertSeparator(ui->actionLoadDictionary);
   connect(actionDictLookup, &QAction::triggered,
           this, &MainWindow::toolsDictionary);
+  connect(actionLookupSel, &QAction::triggered,
+          this, &MainWindow::toolsLookupSelection);
 
   // ---- Help ----
   connect(ui->actionAbout, &QAction::triggered,
@@ -193,6 +327,65 @@ void MainWindow::readSettings() {
   // Restore window geometry
   restoreGeometry(settings.value("geometry").toByteArray());
   restoreState(settings.value("windowState").toByteArray());
+
+  if (m_kanjiBar) {
+    ui->actionViewKanjiBar->setChecked(m_kanjiBar->isVisible());
+  }
+
+  // Apply saved editor font & undo limit
+  applyOptions(false);
+
+  // Apply startup input mode and sync status bar + Mode menu
+  int defaultMode = settings.value("editor/defaultInputMode",
+                                   JapaneseTextEdit::MODE_ASCII).toInt();
+  JapaneseTextEdit::InputMode mode =
+      static_cast<JapaneseTextEdit::InputMode>(defaultMode);
+  m_textEdit->setInputMode(mode);
+  m_statusMode->setText(m_textEdit->inputModeName());
+  if (mode == JapaneseTextEdit::MODE_KANJI) {
+    ui->actionModeKanji->setChecked(true);
+  } else if (mode == JapaneseTextEdit::MODE_JASCII) {
+    ui->actionModeJASCII->setChecked(true);
+  } else {
+    ui->actionModeASCII->setChecked(true);
+  }
+
+  // Load recent files list
+  m_recentFiles = settings.value("file/recentFiles").toStringList();
+  updateRecentFilesMenu();
+  updateWindowTitle();
+  updateStatusPosition();
+}
+
+void MainWindow::applyOptions(bool reloadDictionaries) {
+  QSettings settings("JWPce", "JWPQt");
+
+  // Editor font
+  QString fontFamily = settings.value("editor/fontFamily", "Monospace").toString();
+  int fontSize = qBound(8, settings.value("editor/fontSize", 12).toInt(), 48);
+  QFont editorFont(fontFamily, fontSize);
+  m_textEdit->setTextFont(editorFont);
+
+  // Undo limit
+  int undoLimit = qBound(10, settings.value("editor/undoLimit", 100).toInt(), 1000);
+  m_textEdit->setUndoLimit(undoLimit);
+
+  // Dictionary lookup defaults
+  if (m_dictLookup) {
+    m_dictLookup->applySettings();
+  }
+
+  if (reloadDictionaries) {
+    loadDictionary();
+
+    // Reload kanjinfo.dat if KanjiInfo panel is open
+    if (m_kanjiInfo) {
+      QString datPath = FileManager::findKanjiInfoPath();
+      if (!datPath.isEmpty()) {
+        m_kanjiInfo->loadInfoFile(datPath);
+      }
+    }
+  }
 }
 
 /**
@@ -201,22 +394,123 @@ void MainWindow::readSettings() {
 void MainWindow::writeSettings() {
   QSettings settings("JWPce", "JWPQt");
 
-  // Save window geometry
+  // Save window geometry and recent files
   settings.setValue("geometry", saveGeometry());
   settings.setValue("windowState", saveState());
+  settings.setValue("file/recentFiles", m_recentFiles);
+}
+
+bool MainWindow::maybeSave() {
+  if (!m_textEdit || !m_textEdit->isModified()) {
+    return true;
+  }
+
+  QMessageBox::StandardButton ret = QMessageBox::warning(
+      this, tr("JWPce"),
+      tr("The document has been modified.\nDo you want to save your changes?"),
+      QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+
+  if (ret == QMessageBox::Save) {
+    fileSave();
+    return !m_textEdit->isModified();
+  }
+  if (ret == QMessageBox::Cancel) {
+    return false;
+  }
+  return true;
+}
+
+void MainWindow::updateWindowTitle() {
+  QString docName = m_currentFile.isEmpty()
+                        ? tr("Unnamed")
+                        : QFileInfo(m_currentFile).fileName();
+  setWindowTitle(tr("JWPce - %1[*]").arg(docName));
+  setWindowModified(m_textEdit ? m_textEdit->isModified() : false);
+}
+
+void MainWindow::updateStatusPosition() {
+  if (!m_textEdit || !m_statusPosition) return;
+  int line = 1, col = 1;
+  m_textEdit->cursorLineColumn(line, col);
+  m_statusPosition->setText(tr("Line %1, Col %2").arg(line).arg(col));
+}
+
+void MainWindow::addRecentFile(const QString &path) {
+  QString abs = QFileInfo(path).absoluteFilePath();
+  if (abs.isEmpty()) return;
+
+  m_recentFiles.removeAll(abs);
+  m_recentFiles.prepend(abs);
+  while (m_recentFiles.size() > MAX_RECENT_FILES) {
+    m_recentFiles.removeLast();
+  }
+
+  QSettings settings("JWPce", "JWPQt");
+  settings.setValue("file/recentFiles", m_recentFiles);
+  updateRecentFilesMenu();
+}
+
+void MainWindow::updateRecentFilesMenu() {
+  if (!m_recentFilesMenu) return;
+  m_recentFilesMenu->clear();
+
+  if (m_recentFiles.isEmpty()) {
+    QAction *emptyAct = m_recentFilesMenu->addAction(tr("(No recent files)"));
+    emptyAct->setEnabled(false);
+    return;
+  }
+
+  for (int i = 0; i < m_recentFiles.size(); ++i) {
+    const QString &path = m_recentFiles[i];
+    QString label = QString("&%1 %2").arg(i + 1).arg(QFileInfo(path).fileName());
+    QAction *act = m_recentFilesMenu->addAction(label);
+    act->setStatusTip(path);
+    act->setToolTip(path);
+    connect(act, &QAction::triggered, this, [this, path]() {
+      if (maybeSave()) {
+        openFile(path);
+      }
+    });
+  }
+
+  m_recentFilesMenu->addSeparator();
+  QAction *clearAct = m_recentFilesMenu->addAction(tr("Clear Recent Files"));
+  connect(clearAct, &QAction::triggered, this, [this]() {
+    m_recentFiles.clear();
+    QSettings settings("JWPce", "JWPQt");
+    settings.remove("file/recentFiles");
+    updateRecentFilesMenu();
+  });
+}
+
+void MainWindow::renderDocumentForPrint(QPrinter *printer) {
+  if (!printer || !m_textEdit) return;
+  QTextDocument doc;
+  doc.setDefaultFont(m_textEdit->textFont());
+  doc.setPlainText(m_textEdit->toPlainText());
+  doc.print(printer);
 }
 
 // ========== File Menu Slots ==========
 
 void MainWindow::fileNew() {
+  if (!maybeSave()) {
+    return;
+  }
   m_textEdit->clear();
   m_currentFile.clear();
   m_currentFileType = FileManager::FILETYPE_UNNAMED;
-  setWindowTitle(tr("JWPce - Unnamed"));
+  m_statusFileType->setText(FileManager::fileTypeName(m_currentFileType));
+  updateWindowTitle();
+  updateStatusPosition();
   statusBar()->showMessage(tr("New file created"), 2000);
 }
 
 void MainWindow::fileOpen() {
+  if (!maybeSave()) {
+    return;
+  }
+
   QString fileName =
       QFileDialog::getOpenFileName(this, tr("Open File"), QString(),
                                    tr("JWP Files (*.jwp *.jce);;Text Files "
@@ -226,22 +520,7 @@ void MainWindow::fileOpen() {
     return;
   }
 
-  QString content;
-  FileManager::FileType fileType;
-
-  if (m_fileManager.loadFile(fileName, content, fileType)) {
-    m_textEdit->setPlainText(content);
-    m_currentFile = fileName;
-    m_currentFileType = fileType;
-
-    // Update window title and status
-    setWindowTitle(tr("JWPce - %1").arg(QFileInfo(fileName).fileName()));
-    m_statusFileType->setText(FileManager::fileTypeName(fileType));
-    statusBar()->showMessage(tr("File loaded: %1").arg(fileName), 3000);
-  } else {
-    QMessageBox::warning(this, tr("Error"),
-                         tr("Could not open file: %1").arg(fileName));
-  }
+  openFile(fileName);
 }
 
 void MainWindow::fileSave() {
@@ -253,6 +532,8 @@ void MainWindow::fileSave() {
   QString content = m_textEdit->toPlainText();
 
   if (m_fileManager.saveFile(m_currentFile, content, m_currentFileType)) {
+    m_textEdit->setModified(false);
+    updateWindowTitle();
     statusBar()->showMessage(tr("File saved: %1").arg(m_currentFile), 3000);
   } else {
     QMessageBox::warning(this, tr("Error"),
@@ -261,19 +542,40 @@ void MainWindow::fileSave() {
 }
 
 void MainWindow::fileSaveAs() {
+  QSettings settings("JWPce", "JWPQt");
+  FileManager::FileType defaultSave = static_cast<FileManager::FileType>(
+      settings.value("file/defaultSaveType", FileManager::FILETYPE_UTF8).toInt());
+
+  const QString filterUtf8 = tr("UTF-8 Text (*.txt)");
+  const QString filterJwp = tr("JWP Format (*.jwp)");
+  const QString filterSjis = tr("Shift-JIS (*.txt)");
+  const QString filterEuc = tr("EUC-JP (*.txt)");
+  const QString filterAll = tr("All Files (*)");
+
+  QString selectedFilter = filterUtf8;
+  if (defaultSave == FileManager::FILETYPE_JWP) selectedFilter = filterJwp;
+  else if (defaultSave == FileManager::FILETYPE_SJS) selectedFilter = filterSjis;
+  else if (defaultSave == FileManager::FILETYPE_EUC) selectedFilter = filterEuc;
+
+  QString allFilters = QStringList({filterUtf8, filterJwp, filterSjis, filterEuc, filterAll}).join(";;");
+
   QString fileName = QFileDialog::getSaveFileName(
-      this, tr("Save File"), QString(),
-      tr("UTF-8 Text (*.txt);;JWP Format (*.jwp);;Shift-JIS (*.txt);;All Files "
-         "(*)"));
+      this, tr("Save File"), QString(), allFilters, &selectedFilter);
 
   if (fileName.isEmpty()) {
     return;
   }
 
-  // Determine file type from extension or filter
-  FileManager::FileType saveType = FileManager::FILETYPE_UTF8;
-  if (fileName.endsWith(".jwp", Qt::CaseInsensitive)) {
+  // Determine file type from extension or chosen filter
+  FileManager::FileType saveType = defaultSave;
+  if (fileName.endsWith(".jwp", Qt::CaseInsensitive) || selectedFilter == filterJwp) {
     saveType = FileManager::FILETYPE_JWP;
+  } else if (selectedFilter == filterSjis) {
+    saveType = FileManager::FILETYPE_SJS;
+  } else if (selectedFilter == filterEuc) {
+    saveType = FileManager::FILETYPE_EUC;
+  } else if (selectedFilter == filterUtf8) {
+    saveType = FileManager::FILETYPE_UTF8;
   }
 
   QString content = m_textEdit->toPlainText();
@@ -281,7 +583,9 @@ void MainWindow::fileSaveAs() {
   if (m_fileManager.saveFile(fileName, content, saveType)) {
     m_currentFile = fileName;
     m_currentFileType = saveType;
-    setWindowTitle(tr("JWPce - %1").arg(QFileInfo(fileName).fileName()));
+    m_textEdit->setModified(false);
+    updateWindowTitle();
+    addRecentFile(fileName);
     m_statusFileType->setText(FileManager::fileTypeName(saveType));
     statusBar()->showMessage(tr("File saved as: %1").arg(fileName), 3000);
   } else {
@@ -290,8 +594,35 @@ void MainWindow::fileSaveAs() {
   }
 }
 
+void MainWindow::filePrint() {
+  QPrinter printer(QPrinter::HighResolution);
+  QPrintDialog dlg(&printer, this);
+  dlg.setWindowTitle(tr("Print Document"));
+  if (dlg.exec() == QDialog::Accepted) {
+    renderDocumentForPrint(&printer);
+    statusBar()->showMessage(tr("Document sent to printer"), 3000);
+  }
+}
+
+void MainWindow::filePrintPreview() {
+  QPrinter printer(QPrinter::HighResolution);
+  QPrintPreviewDialog preview(&printer, this);
+  preview.setWindowTitle(tr("Print Preview"));
+  connect(&preview, &QPrintPreviewDialog::paintRequested,
+          this, &MainWindow::renderDocumentForPrint);
+  preview.exec();
+}
+
 void MainWindow::fileClose() {
+  if (!maybeSave()) {
+    return;
+  }
   m_textEdit->clear();
+  m_currentFile.clear();
+  m_currentFileType = FileManager::FILETYPE_UNNAMED;
+  m_statusFileType->setText(FileManager::fileTypeName(m_currentFileType));
+  updateWindowTitle();
+  updateStatusPosition();
   statusBar()->showMessage(tr("File closed"), 2000);
 }
 
@@ -299,9 +630,15 @@ void MainWindow::fileExit() { close(); }
 
 // ========== Edit Menu Slots ==========
 
-void MainWindow::editUndo() { m_textEdit->undo(); }
+void MainWindow::editUndo() {
+  m_textEdit->undo();
+  updateStatusPosition();
+}
 
-void MainWindow::editRedo() { m_textEdit->redo(); }
+void MainWindow::editRedo() {
+  m_textEdit->redo();
+  updateStatusPosition();
+}
 
 void MainWindow::editCut() { m_textEdit->cut(); }
 
@@ -342,6 +679,26 @@ void MainWindow::editReplace() {
   m_findReplaceDialog->showReplace();
 }
 
+void MainWindow::editConvertToHiragana() {
+  m_textEdit->convertSelection(JapaneseTextEdit::CONVERT_HIRAGANA);
+  statusBar()->showMessage(tr("Converted to Hiragana"), 2000);
+}
+
+void MainWindow::editConvertToKatakana() {
+  m_textEdit->convertSelection(JapaneseTextEdit::CONVERT_KATAKANA);
+  statusBar()->showMessage(tr("Converted to Katakana"), 2000);
+}
+
+void MainWindow::editConvertToFullWidth() {
+  m_textEdit->convertSelection(JapaneseTextEdit::CONVERT_FULLWIDTH);
+  statusBar()->showMessage(tr("Converted to Full-Width"), 2000);
+}
+
+void MainWindow::editConvertToHalfWidth() {
+  m_textEdit->convertSelection(JapaneseTextEdit::CONVERT_HALFWIDTH);
+  statusBar()->showMessage(tr("Converted to Half-Width"), 2000);
+}
+
 // ========== View Menu Slots ==========
 
 void MainWindow::viewToolbar() {
@@ -356,8 +713,9 @@ void MainWindow::viewStatusBar() {
 }
 
 void MainWindow::viewKanjiBar() {
-  // TODO: Implement kanji bar
-  statusBar()->showMessage(tr("Kanji bar not yet implemented"), 2000);
+  if (m_kanjiBar) {
+    m_kanjiBar->setVisible(ui->actionViewKanjiBar->isChecked());
+  }
 }
 
 // ========== Mode Menu Slots ==========
@@ -399,12 +757,24 @@ void MainWindow::toolsDictionary() {
       m_textEdit->setFocus();
       QKeyEvent *ev = new QKeyEvent(QEvent::KeyPress, 0, Qt::NoModifier, text);
       QApplication::postEvent(m_textEdit, ev);
+      if (m_kanjiBar) {
+        m_kanjiBar->addRecentKanji(text);
+      }
     });
   }
 
   m_dictLookup->show();
   m_dictLookup->raise();
   statusBar()->showMessage(tr("Dictionary Lookup opened"), 2000);
+}
+
+void MainWindow::toolsLookupSelection() {
+  QString query = m_textEdit ? m_textEdit->lookupTextAtCursor() : QString();
+  toolsDictionary();
+  if (m_dictLookup && !query.isEmpty()) {
+    m_dictLookup->setSearchText(query);
+    statusBar()->showMessage(tr("Dictionary lookup: %1").arg(query), 2000);
+  }
 }
 
 void MainWindow::toolsKanjiInfo() {
@@ -449,6 +819,9 @@ void MainWindow::toolsKanjiInfo() {
             this, [this](const QString &text) {
       if (m_textEdit && !text.isEmpty()) {
         m_textEdit->insertTextAtCursor(text);
+        if (m_kanjiBar) {
+          m_kanjiBar->addRecentKanji(text);
+        }
       }
     });
   }
@@ -521,6 +894,9 @@ void MainWindow::toolsRadicalLookup() {
       if (m_textEdit) {
         m_textEdit->setFocus();
         m_textEdit->insertTextAtCursor(QString(ch));
+        if (m_kanjiBar) {
+          m_kanjiBar->addRecentKanji(QString(ch));
+        }
       }
     });
   }
@@ -543,6 +919,9 @@ void MainWindow::toolsJISTable() {
       QKeyEvent *ev = new QKeyEvent(QEvent::KeyPress, 0, Qt::NoModifier,
                                     QString(ch));
       QApplication::postEvent(m_textEdit, ev);
+      if (m_kanjiBar) {
+        m_kanjiBar->addRecentKanji(QString(ch));
+      }
     });
   }
   m_jisTable->show();
@@ -571,7 +950,46 @@ void MainWindow::toolsCountKanji() {
 }
 
 void MainWindow::toolsOptions() {
-  statusBar()->showMessage(tr("Options not yet implemented"), 2000);
+  OptionsDialog::DictStatusInfo statusInfo;
+  statusInfo.edictEntries = m_edictDict ? m_edictDict->entryCount() : 0;
+  statusInfo.enamdictEntries = m_enamdictDict ? m_enamdictDict->entryCount() : 0;
+  statusInfo.wnnLoaded = (m_wnnDict != nullptr);
+  statusInfo.kanjiInfoLoaded =
+      (m_kanjiInfo && m_kanjiInfo->infoData() && m_kanjiInfo->infoData()->isLoaded());
+
+  OptionsDialog dlg(statusInfo, this);
+  bool languageUpdated = false;
+  connect(&dlg, &OptionsDialog::settingsApplied,
+          this, &MainWindow::applyOptions);
+  connect(&dlg, &OptionsDialog::languageChanged, this, [&languageUpdated]() {
+    languageUpdated = true;
+  });
+  connect(&dlg, &OptionsDialog::clearRecentKanjiRequested, this, [this]() {
+    if (m_kanjiBar) {
+      m_kanjiBar->clearRecent();
+    }
+  });
+  connect(&dlg, &OptionsDialog::reloadDictionariesRequested, this, [this]() {
+    applyOptions(true);
+  });
+
+  if (dlg.exec() == QDialog::Accepted) {
+    statusBar()->showMessage(tr("Options saved"), 2000);
+  }
+
+  if (languageUpdated) {
+    QMessageBox::StandardButton ans = QMessageBox::question(
+        this, tr("Language Changed"),
+        tr("The interface language has been updated.\n"
+           "Do you want to restart JWPce now to apply it to all menus and panels?"),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+    if (ans == QMessageBox::Yes && maybeSave()) {
+      writeSettings();
+      QProcess::startDetached(QCoreApplication::applicationFilePath(),
+                              QCoreApplication::arguments().mid(1));
+      QCoreApplication::quit();
+    }
+  }
 }
 
 // ========== Help Menu Slots ==========
@@ -592,6 +1010,19 @@ void MainWindow::helpAbout() {
  * @brief Load EDICT dictionary from the standard search path on startup
  */
 void MainWindow::loadDictionary() {
+  // Detach and clean up any previously loaded dictionaries before reloading
+  m_textEdit->setDictionary(nullptr);
+  if (m_dictLookup) {
+    m_dictLookup->setDictionary(nullptr);
+    m_dictLookup->setNameDictionary(nullptr);
+  }
+  delete m_wnnDict;
+  m_wnnDict = nullptr;
+  delete m_edictDict;
+  m_edictDict = nullptr;
+  delete m_enamdictDict;
+  m_enamdictDict = nullptr;
+
   // --- Load WNN dictionary for kana-to-kanji conversion ---
   QString wnnDatPath, wnnDixPath;
   if (FileManager::findWnnPaths(wnnDatPath, wnnDixPath)) {
@@ -748,8 +1179,10 @@ void MainWindow::openFile(const QString &path) {
     m_textEdit->setPlainText(content);
     m_currentFile = absPath;
     m_currentFileType = fileType;
-    setWindowTitle(tr("JWPce - %1").arg(info.fileName()));
+    updateWindowTitle();
+    addRecentFile(absPath);
     m_statusFileType->setText(FileManager::fileTypeName(fileType));
+    updateStatusPosition();
     statusBar()->showMessage(tr("File loaded: %1").arg(absPath), 3000);
   } else {
     statusBar()->showMessage(

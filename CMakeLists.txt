@@ -66,6 +66,13 @@ set(SOURCES
     moreinfodialog.h
     radicallookup.cpp
     radicallookup.h
+    kanjibar.cpp
+    kanjibar.h
+    optionsdialog.cpp
+    optionsdialog.h
+    languagemanager.cpp
+    languagemanager.h
+    resources.qrc
     mainwindow.ui
 )
 

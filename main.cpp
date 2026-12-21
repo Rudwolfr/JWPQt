@@ -1,3 +1,4 @@
+#include "languagemanager.h"
 #include "mainwindow.h"
 #include <QApplication>
 #include <QCommandLineParser>
@@ -16,6 +17,9 @@ int main(int argc, char *argv[]) {
   app.setApplicationVersion("1.67");
   app.setOrganizationName("JWPce");
   app.setOrganizationDomain("jwpce.org");
+
+  // Install UI translations (Mexican Spanish / System / English) before creating widgets
+  LanguageManager::installTranslators(app);
 
   // Parse command line arguments (replaces command line processing in
   // open_files)

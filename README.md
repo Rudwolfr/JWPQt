@@ -9,7 +9,7 @@ Migration of the JWPce Japanese word processor from Windows C++ to Qt6.
 ✅ **Phase 3 Completed** - Paragraph system, cursor positions, kana input
 ✅ **Phase 4 Completed** - EDICT dictionary, JIS table, kanji info, undo/redo
 ✅ **Phase 5 Completed** - Multi-paragraph selection, find/replace, command-line file opening
-🚧 **Phase 6 In Progress** - Radical lookup implemented; kanji bar, options, and localization pending
+🚧 **Phase 6 In Progress** - Core JWPce features & Mexican Spanish UI implemented; Japanese-Spanish dictionary pending
 
 ## Project Structure
 
@@ -23,7 +23,8 @@ JWPQt/
 ├── japanesetextedit.h/cpp   # Custom Japanese text editor
 ├── paragraph.h/cpp          # Paragraph structure
 ├── position.h/cpp           # Cursor position
-├── filemanager.h/cpp        # File loading/saving
+├── filemanager.h/cpp        # File loading/saving and dictionary path lookup
+├── jisencoding.h/cpp        # Portable EUC-JP / Shift-JIS / JIS X 0208-0212 codec
 ├── kanainput.h/cpp          # Romaji→kana conversion
 ├── kanjidict.h              # Base dictionary interface
 ├── dictionary.h/cpp         # Built-in simple dictionary
@@ -38,6 +39,10 @@ JWPQt/
 ├── kanjicountdialog.h/cpp   # Kanji count dialog
 ├── moreinfodialog.h/cpp     # Extended kanji reference info dialog
 ├── radicallookup.h/cpp      # Radical lookup dialog
+├── kanjibar.h/cpp           # Horizontal kanji conversion & recent kanji bar
+├── optionsdialog.h/cpp      # Tabbed Options / Preferences dialog
+├── languagemanager.h/cpp    # Multi-language QTranslator loader (en / es_MX)
+├── translations/            # Qt Linguist .ts/.qm translation files
 └── findreplacedialog.h/cpp  # Find and replace dialog
 ```
 
@@ -47,19 +52,24 @@ JWPQt/
 - Complete menu structure (File, Edit, View, Mode, Tools, Help)
 - Toolbars (File, Edit, Tools)
 - Status bar with mode, position, and file type indicators
-- Input mode switching (Kanji/ASCII/JASCII)
-- Window geometry and state persistence (`QSettings`)
+- Input mode switching (Kanji `F4` / ASCII `F5` / JASCII `F6`) with live line/column indicator
+- Window geometry, recent files (`File → Recent Files`), and unsaved changes prompt
+- Printing and Print Preview (`Ctrl+P`)
 - Editing operations (Undo, Redo, Cut, Copy, Paste, Select All)
-- File loading/saving (UTF-8, JWP, Shift-JIS)
+- Selection / cursor conversions (`Edit → Convert`: Hiragana, Katakana, Full-Width, Half-Width)
+- File loading/saving (UTF-8, JWP, Shift-JIS, EUC-JP)
 - Custom Japanese text editor with paragraphs and lines
 - Romaji→hiragana/katakana conversion
 - Built-in simple dictionary (~100 words)
 - WNN dictionary for kana-to-kanji conversion (`wnn.dat` / `wnn.dix`)
-- EDICT / ENAMDICT external dictionary loading and lookup panel (`Ctrl+D`)
+- EDICT / ENAMDICT external dictionary loading, lookup panel (`Ctrl+D`), and Lookup Selection (`Ctrl+Shift+D`)
 - JIS character table
 - Kanji information panel (`kanjinfo.dat`) and More Info dialog
 - Kanji count dialog
 - Radical lookup dialog (214 Kangxi radicals with stroke count filtering)
+- Kanji bar (horizontal conversion candidate selector + recent kanji quick-insert bar)
+- Options/preferences dialog (General, Editor & Font, Dictionary, Paths)
+- Multilanguage GUI support (English & Mexican Spanish `es_MX`, auto-detected or selectable in Options)
 - Robust undo/redo system
 - Kanji candidate selection window
 - Multi-paragraph text selection (copy, cut, paste across paragraphs)
@@ -67,10 +77,6 @@ JWPQt/
 - Opening files via command-line arguments
 
 ### 🔧 Pending (Phase 6+)
-- Kanji bar
-- Options/preferences dialog
-- Additional features from the original JWPce...
-- Multilanguage GUI support (Spanish)
 - Japanese-Spanish Dictionary
 
 ## Building
@@ -119,4 +125,4 @@ Free software under the GNU General Public License (same as the original JWPce)
 
 Copyright © Glenn Rosenthal, 1998-2005 (original JWPce)
 
-Made using AI Claude Opus 4.6 and Gemini 4 Hydrogen
+Made using AI Claude Opus 5.4 and Gemini 4 Hydrogen

@@ -29,8 +29,9 @@ JapaneseTextEdit::JapaneseTextEdit(QWidget *parent)
   setAttribute(Qt::WA_InputMethodEnabled);
   setMouseTracking(false);
 
-  // Initialize dictionary
-  m_dictionary = new Dictionary();
+  // Initialize built-in fallback dictionary
+  m_ownedDictionary = new Dictionary();
+  m_dictionary = m_ownedDictionary;
 
   // Initialize undo stack
   m_undoStack = new UndoStack(this);
@@ -38,6 +39,8 @@ JapaneseTextEdit::JapaneseTextEdit(QWidget *parent)
           &JapaneseTextEdit::undoAvailable);
   connect(m_undoStack, &UndoStack::canRedoChanged, this,
           &JapaneseTextEdit::redoAvailable);
+  connect(m_undoStack, &UndoStack::cleanChanged, this,
+          [this](bool clean) { emit modificationChanged(!clean); });
 
   // Create candidate window
   m_candidateWin = new CandidateWindow(this);
@@ -75,9 +78,11 @@ JapaneseTextEdit::~JapaneseTextEdit() {
     killTimer(m_cursorTimerId);
   }
 
-  // Clean up undo stack, dictionary and candidate window
+  // Clean up undo stack, owned fallback dictionary and candidate window
   delete m_undoStack;
-  delete m_dictionary;
+  delete m_ownedDictionary;
+  m_ownedDictionary = nullptr;
+  m_dictionary = nullptr;
   delete m_candidateWin;
 
   deleteDocument();
@@ -114,9 +119,22 @@ void JapaneseTextEdit::deleteDocument() {
  * @brief Clear all text
  */
 void JapaneseTextEdit::clear() {
+  m_conversionState = STATE_INPUT;
+  m_conversionBuffer.clear();
+  m_romajiBuffer.clear();
+  m_kanaBuffer.clear();
+  m_preeditString.clear();
+  m_candidates.clear();
+  if (m_candidateWin) {
+    m_candidateWin->hideCandidates();
+  }
+  if (m_undoStack) {
+    m_undoStack->clear();
+  }
   initializeDocument();
   update();
   emit textChanged();
+  emit cursorPositionChanged();
 }
 
 /**
@@ -183,9 +201,13 @@ void JapaneseTextEdit::setPlainText(const QString &text) {
 
   // Reset cursor
   m_cursor.setParagraph(m_firstParagraph);
+  if (m_undoStack) {
+    m_undoStack->clear();
+  }
 
   update();
   emit textChanged();
+  emit cursorPositionChanged();
 }
 
 /**
@@ -235,13 +257,13 @@ void JapaneseTextEdit::setInputMode(InputMode mode) {
 QString JapaneseTextEdit::inputModeName() const {
   switch (m_inputMode) {
   case MODE_KANJI:
-    return "Kanji";
+    return tr("Kanji");
   case MODE_ASCII:
-    return "ASCII";
+    return tr("ASCII");
   case MODE_JASCII:
-    return "JASCII";
+    return tr("JASCII");
   default:
-    return "Unknown";
+    return tr("Unknown");
   }
 }
 
@@ -1367,8 +1389,161 @@ void JapaneseTextEdit::updateScrollBars() {
 /**
  * @brief Public wrapper to insert text at cursor (for Kanji Info panel, etc.)
  */
+bool JapaneseTextEdit::isModified() const {
+  return m_undoStack ? !m_undoStack->isClean() : false;
+}
+
+void JapaneseTextEdit::setModified(bool modified) {
+  if (!modified && m_undoStack) {
+    m_undoStack->setClean();
+  }
+}
+
+void JapaneseTextEdit::cursorLineColumn(int &line, int &col) const {
+  line = 1;
+  col = 1;
+  if (!m_cursor.isValid()) return;
+
+  Paragraph *target = m_cursor.paragraph();
+  Paragraph *p = m_firstParagraph;
+  while (p && p != target) {
+    ++line;
+    p = p->next();
+  }
+  col = m_cursor.position() + 1;
+}
+
+QString JapaneseTextEdit::lookupTextAtCursor() const {
+  if (m_hasSelection) {
+    QString sel = selectedText().trimmed();
+    if (!sel.isEmpty()) return sel;
+  }
+  if (m_cursor.isValid() && m_cursor.paragraph() && m_cursor.position() > 0) {
+    QChar ch(m_cursor.paragraph()->charAt(m_cursor.position() - 1));
+    if (!ch.isNull() && !ch.isSpace()) {
+      return QString(ch);
+    }
+  }
+  return QString();
+}
+
+static QString convertTextByType(const QString &input,
+                                 JapaneseTextEdit::ConvertType type) {
+  if (input.isEmpty()) return input;
+
+  if (type == JapaneseTextEdit::CONVERT_HIRAGANA ||
+      type == JapaneseTextEdit::CONVERT_KATAKANA) {
+    const bool toKata = (type == JapaneseTextEdit::CONVERT_KATAKANA);
+    QString out;
+    out.reserve(input.size());
+    QString romajiRun;
+
+    auto flushRomaji = [&]() {
+      if (!romajiRun.isEmpty()) {
+        out += toKata ? KanaInput::convertToKatakana(romajiRun, false)
+                      : KanaInput::convertToHiragana(romajiRun, false);
+        romajiRun.clear();
+      }
+    };
+
+    for (QChar ch : input) {
+      ushort u = ch.unicode();
+      if ((u >= 'a' && u <= 'z') || (u >= 'A' && u <= 'Z') || u == '-' || u == '\'') {
+        romajiRun += ch.toLower();
+      } else {
+        flushRomaji();
+        if (toKata && u >= 0x3041 && u <= 0x3096) {
+          out += QChar(u + 0x60);
+        } else if (!toKata && u >= 0x30A1 && u <= 0x30F6) {
+          out += QChar(u - 0x60);
+        } else {
+          out += ch;
+        }
+      }
+    }
+    flushRomaji();
+    return out;
+  }
+
+  if (type == JapaneseTextEdit::CONVERT_FULLWIDTH) {
+    QString out;
+    out.reserve(input.size());
+    for (QChar ch : input) {
+      ushort u = ch.unicode();
+      if (u == 0x20) {
+        out += QChar(0x3000);
+      } else if (u >= 0x21 && u <= 0x7E) {
+        out += QChar(u + 0xFEE0);
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  }
+
+  // CONVERT_HALFWIDTH
+  QString out;
+  out.reserve(input.size());
+  for (QChar ch : input) {
+    ushort u = ch.unicode();
+    if (u == 0x3000) {
+      out += QChar(' ');
+    } else if (u >= 0xFF01 && u <= 0xFF5E) {
+      out += QChar(u - 0xFEE0);
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+void JapaneseTextEdit::convertSelection(ConvertType type) {
+  if (!m_cursor.isValid()) return;
+
+  if (m_hasSelection) {
+    QString orig = selectedText();
+    QString converted = convertTextByType(orig, type);
+    if (converted == orig) return;
+
+    deleteSelection();
+    insertText(converted);
+    ensureCursorVisible();
+    update();
+    emit cursorPositionChanged();
+    return;
+  }
+
+  // No selection: convert character immediately before cursor if present
+  Paragraph *para = m_cursor.paragraph();
+  int pos = m_cursor.position();
+  if (!para || pos <= 0) return;
+
+  QChar orig(para->charAt(pos - 1));
+  QString converted = convertTextByType(QString(orig), type);
+  if (converted == QString(orig)) return;
+
+  m_selectionStart.set(para, nullptr, pos - 1);
+  m_selectionEnd.set(para, nullptr, pos);
+  m_hasSelection = true;
+  deleteSelection();
+  insertText(converted);
+  ensureCursorVisible();
+  update();
+  emit cursorPositionChanged();
+}
+
 void JapaneseTextEdit::insertTextAtCursor(const QString &text) {
+  if (text.isEmpty()) return;
+  if (m_conversionState == STATE_CONVERTING) {
+    commitKanjiConversion();
+  }
+  if (m_hasSelection) {
+    deleteSelection();
+  }
   insertText(text);
+  ensureCursorVisible();
+  update();
+  emit cursorPositionChanged();
 }
 
 /**
@@ -1522,10 +1697,7 @@ void JapaneseTextEdit::deleteSelection() {
  * The previous dictionary is deleted.
  */
 void JapaneseTextEdit::setDictionary(KanjiDictionary *dict) {
-  if (dict && dict != m_dictionary) {
-    delete m_dictionary;
-    m_dictionary = dict;
-  }
+  m_dictionary = dict ? dict : m_ownedDictionary;
 }
 
 /**
@@ -1561,6 +1733,16 @@ bool JapaneseTextEdit::canUndo() const { return m_undoStack->canUndo(); }
  * @brief Check if redo is available
  */
 bool JapaneseTextEdit::canRedo() const { return m_undoStack->canRedo(); }
+
+void JapaneseTextEdit::setUndoLimit(int limit) {
+  if (m_undoStack) {
+    m_undoStack->setUndoLimit(limit);
+  }
+}
+
+int JapaneseTextEdit::undoLimit() const {
+  return m_undoStack ? m_undoStack->undoLimit() : 0;
+}
 
 /**
  * @brief Cut selected text to clipboard
@@ -1662,8 +1844,9 @@ void JapaneseTextEdit::startKanjiConversion(const QString &kana) {
     // Replace the kana with the first candidate using putKanji
     putKanji(m_candidates[0].kanji);
 
-    // Show candidate window
+    // Show candidate window & notify Kanji Bar
     showKanjiCandidates();
+    emit conversionStarted(kana, m_candidates, 0);
   } else {
     // No candidates found — kana is already inserted, nothing more to do
     m_romajiBuffer.clear();
@@ -1707,6 +1890,7 @@ void JapaneseTextEdit::selectKanjiCandidate(int index) {
     m_candidateWin->setSelectedIndex(index);
   }
 
+  emit conversionCandidateChanged(index);
   update();
 }
 
@@ -1717,6 +1901,11 @@ void JapaneseTextEdit::selectKanjiCandidate(int index) {
  * and the conversion state is cleared.
  */
 void JapaneseTextEdit::commitKanjiConversion() {
+  QString committed;
+  if (m_selectedCandidate >= 0 && m_selectedCandidate < m_candidates.size()) {
+    committed = m_candidates[m_selectedCandidate].kanji;
+  }
+
   // Clear conversion selection — keep the text as-is
   clearSelection();
 
@@ -1733,6 +1922,7 @@ void JapaneseTextEdit::commitKanjiConversion() {
     m_candidateWin->hideCandidates();
   }
 
+  emit conversionCommitted(committed);
   update();
 }
 
@@ -1764,6 +1954,7 @@ void JapaneseTextEdit::cancelKanjiConversion() {
     m_candidateWin->hideCandidates();
   }
 
+  emit conversionCancelled();
   update();
 }
 
@@ -1821,6 +2012,46 @@ void JapaneseTextEdit::onCandidateSelected(int index) {
 void JapaneseTextEdit::onCandidateCancelled() {
   cancelKanjiConversion();
   setFocus(); // Return focus to editor
+}
+
+void JapaneseTextEdit::selectConversionCandidate(int index) {
+  if (m_conversionState == STATE_CONVERTING) {
+    selectKanjiCandidate(index);
+    setFocus();
+  }
+}
+
+void JapaneseTextEdit::nextConversionCandidate() {
+  if (m_conversionState == STATE_CONVERTING && !m_candidates.isEmpty()) {
+    int next = (m_selectedCandidate + 1) % m_candidates.size();
+    selectKanjiCandidate(next);
+    setFocus();
+  }
+}
+
+void JapaneseTextEdit::previousConversionCandidate() {
+  if (m_conversionState == STATE_CONVERTING && !m_candidates.isEmpty()) {
+    int prev = (m_selectedCandidate - 1 + m_candidates.size()) % m_candidates.size();
+    selectKanjiCandidate(prev);
+    setFocus();
+  }
+}
+
+void JapaneseTextEdit::acceptConversion() {
+  if (m_conversionState == STATE_CONVERTING) {
+    commitKanjiConversion();
+    ensureCursorVisible();
+    setFocus();
+    emit cursorPositionChanged();
+  }
+}
+
+void JapaneseTextEdit::rejectConversion() {
+  if (m_conversionState == STATE_CONVERTING) {
+    cancelKanjiConversion();
+    ensureCursorVisible();
+    setFocus();
+  }
 }
 
 //===================================================================

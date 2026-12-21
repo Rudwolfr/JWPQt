@@ -8,11 +8,16 @@
 #include "findreplacedialog.h"
 #include "japanesetextedit.h"
 #include "jistable.h"
+#include "kanjibar.h"
 #include "kanjiinfo.h"
 #include "moreinfodialog.h"
+#include "optionsdialog.h"
 #include "radicallookup.h"
 #include <QLabel>
 #include <QMainWindow>
+#include <QMenu>
+
+class QPrinter;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -46,6 +51,8 @@ private slots:
   void fileOpen();
   void fileSave();
   void fileSaveAs();
+  void filePrint();
+  void filePrintPreview();
   void fileClose();
   void fileExit();
 
@@ -58,6 +65,10 @@ private slots:
   void editSelectAll();
   void editFind();
   void editReplace();
+  void editConvertToHiragana();
+  void editConvertToKatakana();
+  void editConvertToFullWidth();
+  void editConvertToHalfWidth();
 
   // View menu actions
   void viewToolbar();
@@ -71,6 +82,7 @@ private slots:
 
   // Tools menu actions
   void toolsDictionary();
+  void toolsLookupSelection();
   void toolsKanjiInfo();
   void toolsRadicalLookup();
   void toolsJISTable();
@@ -90,6 +102,13 @@ private:
   void createStatusBar();
   void readSettings();
   void writeSettings();
+  void applyOptions(bool reloadDictionaries);
+  bool maybeSave();
+  void updateWindowTitle();
+  void updateStatusPosition();
+  void addRecentFile(const QString &path);
+  void updateRecentFilesMenu();
+  void renderDocumentForPrint(QPrinter *printer);
 
   // UI from Qt Designer
   Ui::MainWindow *ui;
@@ -121,6 +140,9 @@ private:
   // Radical Lookup dialog (created on demand)
   RadicalLookup *m_radicalLookup;
 
+  // Kanji Bar toolbar
+  KanjiBar *m_kanjiBar;
+
   // Find/Replace dialog (created on demand)
   FindReplaceDialog *m_findReplaceDialog;
 
@@ -133,6 +155,9 @@ private:
   FileManager m_fileManager;
   QString m_currentFile;
   FileManager::FileType m_currentFileType;
+  QMenu *m_recentFilesMenu;
+  QStringList m_recentFiles;
+  static const int MAX_RECENT_FILES = 8;
 };
 
 #endif // MAINWINDOW_H

@@ -9,6 +9,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
+#include <QSettings>
 #include <QVBoxLayout>
 
 /**
@@ -62,8 +63,9 @@ DictionaryLookup::DictionaryLookup(QWidget *parent)
       m_searchField(nullptr), m_searchBtn(nullptr),
       m_searchModeCombo(nullptr), m_namesCheckBox(nullptr),
       m_resultsList(nullptr), m_statusLabel(nullptr),
-      m_dict(nullptr), m_nameDict(nullptr) {
+      m_dict(nullptr), m_nameDict(nullptr), m_maxResults(200) {
   setupUi();
+  applySettings();
 }
 
 void DictionaryLookup::setupUi() {
@@ -142,6 +144,20 @@ void DictionaryLookup::setupUi() {
           this, &DictionaryLookup::onItemDoubleClicked);
 }
 
+void DictionaryLookup::applySettings() {
+  QSettings settings("JWPce", "JWPQt");
+  int mode = settings.value("dict/defaultSearchMode", SEARCH_CONTAINS).toInt();
+  if (m_searchModeCombo) {
+    int idx = m_searchModeCombo->findData(mode);
+    if (idx >= 0) m_searchModeCombo->setCurrentIndex(idx);
+  }
+  if (m_namesCheckBox) {
+    bool namesDefault = settings.value("dict/searchNamesDefault", false).toBool();
+    m_namesCheckBox->setChecked(namesDefault);
+  }
+  m_maxResults = qBound(20, settings.value("dict/maxResults", 200).toInt(), 2000);
+}
+
 void DictionaryLookup::setDictionary(EdictDictionary *dict) {
   m_dict = dict;
 }
@@ -215,7 +231,7 @@ void DictionaryLookup::performSearch() {
 
   // --- EDICT results ---
   if (m_dict) {
-    QVector<DictionaryEntry> results = m_dict->search(query, edictMode);
+    QVector<DictionaryEntry> results = m_dict->search(query, edictMode, m_maxResults);
     edictCount = results.size();
 
     for (const DictionaryEntry &entry : results) {
@@ -238,7 +254,7 @@ void DictionaryLookup::performSearch() {
   // --- ENAMDICT results ---
   bool searchNames = m_namesCheckBox && m_namesCheckBox->isChecked();
   if (searchNames && m_nameDict) {
-    QVector<DictionaryEntry> nameResults = m_nameDict->search(query, edictMode);
+    QVector<DictionaryEntry> nameResults = m_nameDict->search(query, edictMode, m_maxResults);
     nameCount = nameResults.size();
 
     if (!nameResults.isEmpty()) {

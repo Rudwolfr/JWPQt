@@ -426,10 +426,21 @@ void UndoStack::push(UndoCommand *command) {
     return;
   }
 
+  // Remove any commands after current index (they were undone)
+  while (m_commands.size() > m_currentIndex) {
+    delete m_commands.takeLast();
+  }
+
+  // Execute the new command before attempting to merge so edits and
+  // captured state (such as DeleteTextCommand::m_deletedText) are applied.
+  command->execute();
+
   bool merged = false;
 
   // Try to merge with the last command if possible
-  if (m_currentIndex > 0 && m_currentIndex == m_commands.size()) {
+  // Never merge across the saved/clean index so post-save edits remain dirty & undoable to save point
+  if (m_currentIndex > 0 && m_currentIndex == m_commands.size() &&
+      m_currentIndex != m_cleanIndex) {
     UndoCommand *lastCmd = m_commands[m_currentIndex - 1];
     if (lastCmd->canMerge() && lastCmd->mergeWith(command)) {
       merged = true;
@@ -438,14 +449,6 @@ void UndoStack::push(UndoCommand *command) {
   }
 
   if (!merged) {
-    // Remove any commands after current index (they were undone)
-    while (m_commands.size() > m_currentIndex) {
-      delete m_commands.takeLast();
-    }
-
-    // Execute the new command
-    command->execute();
-
     // Add to stack
     m_commands.append(command);
     m_currentIndex++;

@@ -56,6 +56,9 @@ public:
   /// Pre-fill the search field (e.g. from selected text)
   void setSearchText(const QString &text);
 
+  /// Apply saved preferences (default match mode, names toggle, max results)
+  void applySettings();
+
 signals:
   /// Emitted when the user double-clicks an entry to insert its kanji
   void insertRequested(const QString &text);
@@ -76,6 +79,7 @@ private:
 
   EdictDictionary *m_dict;
   EdictDictionary *m_nameDict;
+  int m_maxResults;
 };
 
 #endif // DICTIONARYLOOKUP_H

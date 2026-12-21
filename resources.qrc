@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/i18n">
+        <file alias="jwpqt_es_MX.qm">translations/jwpqt_es_MX.qm</file>
+    </qresource>
+</RCC>

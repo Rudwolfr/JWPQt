@@ -34,6 +34,14 @@ public:
     MODE_JASCII // Japanese ASCII (half-width katakana)
   };
 
+  // JWPce character / text conversion modes
+  enum ConvertType {
+    CONVERT_HIRAGANA,
+    CONVERT_KATAKANA,
+    CONVERT_FULLWIDTH,
+    CONVERT_HALFWIDTH
+  };
+
   explicit JapaneseTextEdit(QWidget *parent = nullptr);
   ~JapaneseTextEdit();
 
@@ -59,20 +67,29 @@ public:
   // Cursor and selection
   Position cursorPosition() const { return m_cursor; }
   void setCursorPosition(const Position &pos);
+  void cursorLineColumn(int &line, int &col) const;
   bool hasSelection() const { return m_hasSelection; }
   QString selectedText() const;
+  QString lookupTextAtCursor() const;
   void clearSelection();
+
+  // Document modification tracking
+  bool isModified() const;
+  void setModified(bool modified);
 
   // Edit operations
   void undo();
   void redo();
   bool canUndo() const;
   bool canRedo() const;
+  void setUndoLimit(int limit);
+  int undoLimit() const;
   void cut();
   void copy();
   void paste();
   void selectAll();
   void insertTextAtCursor(const QString &text);
+  void convertSelection(ConvertType type);
 
   // Search operations
   bool findNext(const QString &text, bool caseSensitive, bool wrapAround);
@@ -80,6 +97,13 @@ public:
                    bool caseSensitive);
   int replaceAll(const QString &find, const QString &replace,
                  bool caseSensitive);
+
+  // Conversion control (for KanjiBar integration)
+  void selectConversionCandidate(int index);
+  void nextConversionCandidate();
+  void previousConversionCandidate();
+  void acceptConversion();
+  void rejectConversion();
 
   // Font settings
   void setTextFont(const QFont &font);
@@ -96,6 +120,13 @@ signals:
   void selectionChanged();
   void undoAvailable(bool available);
   void redoAvailable(bool available);
+  void modificationChanged(bool modified);
+  void conversionStarted(const QString &kana,
+                         const QVector<DictionaryEntry> &candidates,
+                         int selectedIndex);
+  void conversionCandidateChanged(int selectedIndex);
+  void conversionCommitted(const QString &text);
+  void conversionCancelled();
 
 protected:
   // Qt event handlers
@@ -143,7 +174,8 @@ private:
   int m_preeditCursorPos;  // Cursor position in preedit string
 
   // Kanji conversion
-  KanjiDictionary *m_dictionary;         // Dictionary for kana-kanji lookup
+  KanjiDictionary *m_ownedDictionary;    // Built-in fallback dictionary (owned)
+  KanjiDictionary *m_dictionary;         // Active dictionary for lookup (non-owning)
   CandidateWindow *m_candidateWin;       // Candidate selection window
   QString m_conversionBuffer;            // Kana text being converted (original kana)
   int m_selectedCandidate;               // Currently selected candidate index

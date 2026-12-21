@@ -31,7 +31,10 @@ SOURCES += \
     dictionarylookup.cpp \
     wnndict.cpp \
     moreinfodialog.cpp \
-    radicallookup.cpp
+    radicallookup.cpp \
+    kanjibar.cpp \
+    optionsdialog.cpp \
+    languagemanager.cpp
 
 HEADERS += \
     mainwindow.h \
@@ -54,7 +57,16 @@ HEADERS += \
     dictionarylookup.h \
     wnndict.h \
     moreinfodialog.h \
-    radicallookup.h
+    radicallookup.h \
+    kanjibar.h \
+    optionsdialog.h \
+    languagemanager.h
+
+RESOURCES += \
+    resources.qrc
+
+TRANSLATIONS += \
+    translations/jwpqt_es_MX.ts
 
 FORMS += \
     mainwindow.ui
