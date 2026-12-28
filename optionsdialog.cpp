@@ -188,8 +188,19 @@ QWidget *OptionsDialog::createDictionaryTab(const DictStatusInfo &statusInfo) {
 
   layout->addWidget(lookupGroup);
 
-  QGroupBox *statusGroup = new QGroupBox(tr("Loaded Dictionaries"), tab);
+  QGroupBox *statusGroup = new QGroupBox(tr("Enabled & Loaded Dictionaries"), tab);
   QVBoxLayout *statusLayout = new QVBoxLayout(statusGroup);
+
+  m_enableEdictCheck = new QCheckBox(
+      tr("Enable EDICT (Main Japanese-English dictionary)"), statusGroup);
+  m_enableEnamdictCheck = new QCheckBox(
+      tr("Enable ENAMDICT (Proper names dictionary)"), statusGroup);
+  m_enableWnnCheck = new QCheckBox(
+      tr("Enable WNN (Kana-to-Kanji conversion)"), statusGroup);
+
+  statusLayout->addWidget(m_enableEdictCheck);
+  statusLayout->addWidget(m_enableEnamdictCheck);
+  statusLayout->addWidget(m_enableWnnCheck);
 
   QStringList lines;
   lines << tr("EDICT: %1")
@@ -206,14 +217,24 @@ QWidget *OptionsDialog::createDictionaryTab(const DictStatusInfo &statusInfo) {
                .arg(statusInfo.kanjiInfoLoaded ? tr("Loaded") : tr("Not loaded"));
 
   m_dictStatusLabel = new QLabel(lines.join("\n"), statusGroup);
+  m_dictStatusLabel->setStyleSheet("color: #444; margin-top: 4px;");
   statusLayout->addWidget(m_dictStatusLabel);
 
+  QHBoxLayout *btnRow = new QHBoxLayout();
   m_reloadDictsBtn = new QPushButton(tr("Reload Dictionaries Now"), statusGroup);
   connect(m_reloadDictsBtn, &QPushButton::clicked, this, [this]() {
     saveSettings();
     emit reloadDictionariesRequested();
   });
-  statusLayout->addWidget(m_reloadDictsBtn, 0, Qt::AlignLeft);
+  btnRow->addWidget(m_reloadDictsBtn);
+
+  m_manageDictsBtn = new QPushButton(tr("Manage Dictionaries..."), statusGroup);
+  connect(m_manageDictsBtn, &QPushButton::clicked,
+          this, &OptionsDialog::manageDictionariesRequested);
+  btnRow->addWidget(m_manageDictsBtn);
+  btnRow->addStretch();
+
+  statusLayout->addLayout(btnRow);
 
   layout->addWidget(statusGroup);
   layout->addStretch();
@@ -314,6 +335,13 @@ void OptionsDialog::loadSettings() {
   m_dictAutoLoadCheck->setChecked(
       settings.value("dict/autoLoad", true).toBool());
 
+  m_origEdictEnabled = settings.value("dict/edictEnabled", true).toBool();
+  m_origEnamdictEnabled = settings.value("dict/enamdictEnabled", true).toBool();
+  m_origWnnEnabled = settings.value("dict/wnnEnabled", true).toBool();
+  m_enableEdictCheck->setChecked(m_origEdictEnabled);
+  m_enableEnamdictCheck->setChecked(m_origEnamdictEnabled);
+  m_enableWnnCheck->setChecked(m_origWnnEnabled);
+
   // Paths
   m_origDictDir = settings.value("paths/dictDir").toString();
   m_origEdictPath = settings.value("paths/edict").toString();
@@ -350,6 +378,13 @@ bool OptionsDialog::saveSettings() {
   settings.setValue("dict/searchNamesDefault", m_dictNamesDefaultCheck->isChecked());
   settings.setValue("dict/autoLoad", m_dictAutoLoadCheck->isChecked());
 
+  bool newEdictEnabled = m_enableEdictCheck->isChecked();
+  bool newEnamdictEnabled = m_enableEnamdictCheck->isChecked();
+  bool newWnnEnabled = m_enableWnnCheck->isChecked();
+  settings.setValue("dict/edictEnabled", newEdictEnabled);
+  settings.setValue("dict/enamdictEnabled", newEnamdictEnabled);
+  settings.setValue("dict/wnnEnabled", newWnnEnabled);
+
   // Paths
   QString newDictDir = m_dictDirEdit->text().trimmed();
   QString newEdictPath = m_edictPathEdit->text().trimmed();
@@ -372,12 +407,18 @@ bool OptionsDialog::saveSettings() {
   bool pathsChanged = (newDictDir != m_origDictDir ||
                        newEdictPath != m_origEdictPath ||
                        newEnamdictPath != m_origEnamdictPath ||
-                       newKanjiInfoPath != m_origKanjiInfoPath);
+                       newKanjiInfoPath != m_origKanjiInfoPath ||
+                       newEdictEnabled != m_origEdictEnabled ||
+                       newEnamdictEnabled != m_origEnamdictEnabled ||
+                       newWnnEnabled != m_origWnnEnabled);
 
   m_origDictDir = newDictDir;
   m_origEdictPath = newEdictPath;
   m_origEnamdictPath = newEnamdictPath;
   m_origKanjiInfoPath = newKanjiInfoPath;
+  m_origEdictEnabled = newEdictEnabled;
+  m_origEnamdictEnabled = newEnamdictEnabled;
+  m_origWnnEnabled = newWnnEnabled;
 
   if (langChanged) {
     emit languageChanged();
@@ -417,6 +458,9 @@ void OptionsDialog::onRestoreDefaults() {
   m_dictMaxResultsSpin->setValue(200);
   m_dictNamesDefaultCheck->setChecked(false);
   m_dictAutoLoadCheck->setChecked(true);
+  m_enableEdictCheck->setChecked(true);
+  m_enableEnamdictCheck->setChecked(true);
+  m_enableWnnCheck->setChecked(true);
 
   m_dictDirEdit->clear();
   m_edictPathEdit->clear();

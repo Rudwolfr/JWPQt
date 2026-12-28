@@ -160,6 +160,25 @@ QString FileManager::findNameDictionaryPath() {
  * @brief Find matching wnn.dat and wnn.dix files in standard locations
  */
 bool FileManager::findWnnPaths(QString &datPath, QString &dixPath) {
+  QSettings settings("JWPce", "JWPQt");
+  QString savedDat = settings.value("paths/wnnDat").toString().trimmed();
+  if (!savedDat.isEmpty()) {
+    QFileInfo datFi(savedDat);
+    if (datFi.exists() && datFi.isFile()) {
+      QDir dir = datFi.dir();
+      QString candidateDix = dir.filePath(datFi.completeBaseName() + ".dix");
+      if (!QFileInfo(candidateDix).isFile()) {
+        candidateDix = dir.filePath("wnn.dix");
+      }
+      if (QFileInfo(candidateDix).isFile()) {
+        datPath = datFi.absoluteFilePath();
+        dixPath = QFileInfo(candidateDix).absoluteFilePath();
+        qDebug() << "FileManager::findWnnPaths: using saved path" << datPath;
+        return true;
+      }
+    }
+  }
+
   const QStringList dirs = standardDataDirs();
   for (const QString &dir : dirs) {
     QDir d(dir);

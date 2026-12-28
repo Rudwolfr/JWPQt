@@ -14,6 +14,7 @@
 
 #include "edictdictionary.h"
 #include <QDockWidget>
+#include <QVector>
 
 class QCheckBox;
 class QComboBox;
@@ -45,6 +46,12 @@ public:
     SEARCH_EXACT
   };
 
+  /// Custom enabled dictionary descriptor
+  struct ExtraDictionary {
+    QString name;
+    EdictDictionary *dict = nullptr;
+  };
+
   explicit DictionaryLookup(QWidget *parent = nullptr);
 
   /// Set the main EDICT dictionary used for lookups
@@ -52,6 +59,9 @@ public:
 
   /// Set the ENAMDICT names dictionary used for name lookups
   void setNameDictionary(EdictDictionary *dict);
+
+  /// Set additional enabled custom EDICT-format dictionaries
+  void setExtraDictionaries(const QVector<ExtraDictionary> &extras);
 
   /// Pre-fill the search field (e.g. from selected text)
   void setSearchText(const QString &text);
@@ -79,6 +89,7 @@ private:
 
   EdictDictionary *m_dict;
   EdictDictionary *m_nameDict;
+  QVector<ExtraDictionary> m_extraDicts;
   int m_maxResults;
 };
 

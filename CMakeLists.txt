@@ -63,6 +63,8 @@ set(SOURCES
     findreplacedialog.h
     dictionarylookup.cpp
     dictionarylookup.h
+    dictionariesdialog.cpp
+    dictionariesdialog.h
     wnndict.cpp
     wnndict.h
     moreinfodialog.cpp

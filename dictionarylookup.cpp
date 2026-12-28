@@ -162,6 +162,10 @@ void DictionaryLookup::setDictionary(EdictDictionary *dict) {
   m_dict = dict;
 }
 
+void DictionaryLookup::setExtraDictionaries(const QVector<ExtraDictionary> &extras) {
+  m_extraDicts = extras;
+}
+
 void DictionaryLookup::setNameDictionary(EdictDictionary *dict) {
   m_nameDict = dict;
   // Enable/disable the Names checkbox based on availability
@@ -199,9 +203,9 @@ void DictionaryLookup::setSearchText(const QString &text) {
  * Results are displayed as: KANJI [reading] — meaning
  */
 void DictionaryLookup::performSearch() {
-  if (!m_dict && !m_nameDict) {
+  if (!m_dict && !m_nameDict && m_extraDicts.isEmpty()) {
     m_statusLabel->setText(
-        tr("No dictionary loaded — use Tools → Load Dictionary... or place 'edict' beside the executable"));
+        tr("No enabled dictionaries — check Tools → Dictionaries... or place 'edict' beside the executable"));
     return;
   }
 
@@ -247,6 +251,36 @@ void DictionaryLookup::performSearch() {
 
       QListWidgetItem *item = new QListWidgetItem(display, m_resultsList);
       // Store the kanji text in UserRole for insertion
+      item->setData(Qt::UserRole, entry.kanji);
+    }
+  }
+
+  // --- Custom enabled dictionaries ---
+  for (const ExtraDictionary &extra : m_extraDicts) {
+    if (!extra.dict) continue;
+    QVector<DictionaryEntry> extraResults =
+        extra.dict->search(query, edictMode, m_maxResults);
+    if (extraResults.isEmpty()) continue;
+
+    edictCount += extraResults.size();
+
+    QListWidgetItem *header = new QListWidgetItem(
+        QString::fromUtf8("━━━ %1 ━━━").arg(extra.name), m_resultsList);
+    header->setFlags(Qt::NoItemFlags);
+    QFont headerFont = header->font();
+    headerFont.setBold(true);
+    header->setFont(headerFont);
+    header->setForeground(QColor(40, 120, 90));
+
+    for (const DictionaryEntry &entry : extraResults) {
+      QString display;
+      if (entry.kanji != entry.reading) {
+        display = QString("%1 [%2] — %3")
+                      .arg(entry.kanji, entry.reading, entry.meaning);
+      } else {
+        display = QString("%1 — %2").arg(entry.kanji, entry.meaning);
+      }
+      QListWidgetItem *item = new QListWidgetItem(display, m_resultsList);
       item->setData(Qt::UserRole, entry.kanji);
     }
   }

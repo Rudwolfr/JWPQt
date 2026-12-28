@@ -134,9 +134,16 @@ MainWindow::MainWindow(QWidget *parent)
 }
 
 MainWindow::~MainWindow() {
+  if (m_textEdit) {
+    m_textEdit->setDictionary(nullptr);
+  }
   delete m_wnnDict;
   delete m_edictDict;
   delete m_enamdictDict;
+  for (const LoadedCustomDict &c : m_customDicts) {
+    delete c.dict;
+  }
+  m_customDicts.clear();
   delete ui;
 }
 
@@ -286,11 +293,17 @@ void MainWindow::connectActions() {
   actionLookupSel->setShortcut(QKeySequence(tr("Ctrl+Shift+D")));
   actionLookupSel->setStatusTip(tr("Look up selected text or character at cursor in Dictionary Lookup"));
   ui->menuTools->insertAction(ui->actionLoadDictionary, actionLookupSel);
+
+  QAction *actionDictionaries = new QAction(tr("D&ictionaries..."), this);
+  actionDictionaries->setStatusTip(tr("Enable, disable, or add dictionaries"));
+  ui->menuTools->insertAction(ui->actionLoadDictionary, actionDictionaries);
   ui->menuTools->insertSeparator(ui->actionLoadDictionary);
   connect(actionDictLookup, &QAction::triggered,
           this, &MainWindow::toolsDictionary);
   connect(actionLookupSel, &QAction::triggered,
           this, &MainWindow::toolsLookupSelection);
+  connect(actionDictionaries, &QAction::triggered,
+          this, &MainWindow::toolsDictionaries);
 
   // ---- Help ----
   connect(ui->actionAbout, &QAction::triggered,
@@ -750,6 +763,13 @@ void MainWindow::toolsDictionary() {
     if (m_enamdictDict) {
       m_dictLookup->setNameDictionary(m_enamdictDict);
     }
+    QVector<DictionaryLookup::ExtraDictionary> extras;
+    for (const LoadedCustomDict &c : m_customDicts) {
+      if (c.dict) {
+        extras.append({c.name, c.dict});
+      }
+    }
+    m_dictLookup->setExtraDictionaries(extras);
 
     // Connect double-click insertion
     connect(m_dictLookup, &DictionaryLookup::insertRequested,
@@ -972,6 +992,8 @@ void MainWindow::toolsOptions() {
   connect(&dlg, &OptionsDialog::reloadDictionariesRequested, this, [this]() {
     applyOptions(true);
   });
+  connect(&dlg, &OptionsDialog::manageDictionariesRequested,
+          this, &MainWindow::toolsDictionaries);
 
   if (dlg.exec() == QDialog::Accepted) {
     statusBar()->showMessage(tr("Options saved"), 2000);
@@ -1009,12 +1031,46 @@ void MainWindow::helpAbout() {
 /**
  * @brief Load EDICT dictionary from the standard search path on startup
  */
+void MainWindow::toolsDictionaries() {
+  QVector<DictionaryConfigEntry> entries = DictionariesDialog::loadConfig();
+
+  for (DictionaryConfigEntry &e : entries) {
+    if (e.kind == DictionaryConfigEntry::KIND_EDICT) {
+      e.loaded = (m_edictDict != nullptr);
+      e.entryCount = m_edictDict ? m_edictDict->entryCount() : 0;
+      e.resolvedPath = m_edictLoadedPath;
+    } else if (e.kind == DictionaryConfigEntry::KIND_NAMES) {
+      e.loaded = (m_enamdictDict != nullptr);
+      e.entryCount = m_enamdictDict ? m_enamdictDict->entryCount() : 0;
+      e.resolvedPath = m_enamdictLoadedPath;
+    } else if (e.kind == DictionaryConfigEntry::KIND_WNN) {
+      e.loaded = (m_wnnDict != nullptr);
+      e.resolvedPath = m_wnnLoadedPath;
+    } else if (e.kind == DictionaryConfigEntry::KIND_CUSTOM) {
+      for (const LoadedCustomDict &c : m_customDicts) {
+        if (c.path == e.path && c.dict) {
+          e.loaded = true;
+          e.entryCount = c.dict->entryCount();
+          e.resolvedPath = c.path;
+          break;
+        }
+      }
+    }
+  }
+
+  DictionariesDialog dlg(entries, this);
+  connect(&dlg, &DictionariesDialog::dictionariesUpdated,
+          this, &MainWindow::loadDictionary);
+  dlg.exec();
+}
+
 void MainWindow::loadDictionary() {
   // Detach and clean up any previously loaded dictionaries before reloading
   m_textEdit->setDictionary(nullptr);
   if (m_dictLookup) {
     m_dictLookup->setDictionary(nullptr);
     m_dictLookup->setNameDictionary(nullptr);
+    m_dictLookup->setExtraDictionaries({});
   }
   delete m_wnnDict;
   m_wnnDict = nullptr;
@@ -1022,82 +1078,121 @@ void MainWindow::loadDictionary() {
   m_edictDict = nullptr;
   delete m_enamdictDict;
   m_enamdictDict = nullptr;
+  for (const LoadedCustomDict &c : m_customDicts) {
+    delete c.dict;
+  }
+  m_customDicts.clear();
+  m_wnnLoadedPath.clear();
+  m_edictLoadedPath.clear();
+  m_enamdictLoadedPath.clear();
+
+  const QVector<DictionaryConfigEntry> config = DictionariesDialog::loadConfig();
+  bool edictEnabled = true;
+  bool enamdictEnabled = true;
+  bool wnnEnabled = true;
+  for (const DictionaryConfigEntry &e : config) {
+    if (e.kind == DictionaryConfigEntry::KIND_EDICT) edictEnabled = e.enabled;
+    else if (e.kind == DictionaryConfigEntry::KIND_NAMES) enamdictEnabled = e.enabled;
+    else if (e.kind == DictionaryConfigEntry::KIND_WNN) wnnEnabled = e.enabled;
+  }
 
   // --- Load WNN dictionary for kana-to-kanji conversion ---
-  QString wnnDatPath, wnnDixPath;
-  if (FileManager::findWnnPaths(wnnDatPath, wnnDixPath)) {
-    statusBar()->showMessage(tr("Loading WNN dictionary..."));
-    QApplication::processEvents();
+  if (wnnEnabled) {
+    QString wnnDatPath, wnnDixPath;
+    if (FileManager::findWnnPaths(wnnDatPath, wnnDixPath)) {
+      statusBar()->showMessage(tr("Loading WNN dictionary..."));
+      QApplication::processEvents();
 
-    m_wnnDict = new WnnDictionary();
-    if (m_wnnDict->loadFromFiles(wnnDatPath, wnnDixPath)) {
-      // Use WNN as the primary kana-to-kanji conversion dictionary
-      m_textEdit->setDictionary(m_wnnDict);
-      statusBar()->showMessage(
-          tr("WNN dictionary loaded for kana-kanji conversion"), 3000);
+      m_wnnDict = new WnnDictionary();
+      if (m_wnnDict->loadFromFiles(wnnDatPath, wnnDixPath)) {
+        m_wnnLoadedPath = wnnDatPath;
+        m_textEdit->setDictionary(m_wnnDict);
+        statusBar()->showMessage(
+            tr("WNN dictionary loaded for kana-kanji conversion"), 3000);
+      } else {
+        qDebug() << "WNN dictionary failed to load, will try EDICT";
+        delete m_wnnDict;
+        m_wnnDict = nullptr;
+      }
     } else {
-      qDebug() << "WNN dictionary failed to load, will try EDICT";
-      delete m_wnnDict;
-      m_wnnDict = nullptr;
+      qDebug() << "WNN dictionary files not found in standard locations";
     }
-  } else {
-    qDebug() << "WNN dictionary files not found in standard locations";
   }
 
   // --- Load EDICT ---
-  QString dictPath = FileManager::findDictionaryPath();
-  if (dictPath.isEmpty()) {
-    statusBar()->showMessage(
-        tr("EDICT not found — using built-in dictionary (%1 words)").arg(0), 5000);
-  } else {
-    if (!m_edictDict) {
-      m_edictDict = new EdictDictionary();
-    }
-
-    statusBar()->showMessage(tr("Loading dictionary: %1").arg(dictPath));
-    QApplication::processEvents();
-
-    if (m_edictDict->loadFromFile(dictPath)) {
-      // Only use EDICT for conversion if WNN is not available
-      if (!m_wnnDict) {
-        m_textEdit->setDictionary(m_edictDict);
-      }
-      if (m_dictLookup) {
-        m_dictLookup->setDictionary(m_edictDict);
-      }
+  if (edictEnabled) {
+    QString dictPath = FileManager::findDictionaryPath();
+    if (dictPath.isEmpty()) {
       statusBar()->showMessage(
-          tr("Dictionary loaded: %1 entries").arg(m_edictDict->entryCount()), 5000);
+          tr("EDICT not found — using built-in dictionary (%1 words)").arg(0), 5000);
     } else {
-      statusBar()->showMessage(
-          tr("Failed to load dictionary: %1").arg(dictPath), 5000);
-      delete m_edictDict;
-      m_edictDict = nullptr;
+      m_edictDict = new EdictDictionary();
+      statusBar()->showMessage(tr("Loading dictionary: %1").arg(dictPath));
+      QApplication::processEvents();
+
+      if (m_edictDict->loadFromFile(dictPath)) {
+        m_edictLoadedPath = dictPath;
+        if (!m_wnnDict) {
+          m_textEdit->setDictionary(m_edictDict);
+        }
+        if (m_dictLookup) {
+          m_dictLookup->setDictionary(m_edictDict);
+        }
+        statusBar()->showMessage(
+            tr("Dictionary loaded: %1 entries").arg(m_edictDict->entryCount()), 5000);
+      } else {
+        statusBar()->showMessage(
+            tr("Failed to load dictionary: %1").arg(dictPath), 5000);
+        delete m_edictDict;
+        m_edictDict = nullptr;
+      }
     }
   }
 
   // --- Load ENAMDICT (names) ---
-  QString nameDictPath = FileManager::findNameDictionaryPath();
-  if (!nameDictPath.isEmpty()) {
-    if (!m_enamdictDict) {
+  if (enamdictEnabled) {
+    QString nameDictPath = FileManager::findNameDictionaryPath();
+    if (!nameDictPath.isEmpty()) {
       m_enamdictDict = new EdictDictionary();
-    }
+      statusBar()->showMessage(tr("Loading names dictionary: %1").arg(nameDictPath));
+      QApplication::processEvents();
 
-    statusBar()->showMessage(tr("Loading names dictionary: %1").arg(nameDictPath));
-    QApplication::processEvents();
-
-    if (m_enamdictDict->loadFromFile(nameDictPath)) {
-      if (m_dictLookup) {
-        m_dictLookup->setNameDictionary(m_enamdictDict);
+      if (m_enamdictDict->loadFromFile(nameDictPath)) {
+        m_enamdictLoadedPath = nameDictPath;
+        if (m_dictLookup) {
+          m_dictLookup->setNameDictionary(m_enamdictDict);
+        }
+        statusBar()->showMessage(
+            tr("Dictionaries loaded: EDICT %1, ENAMDICT %2 entries")
+                .arg(m_edictDict ? m_edictDict->entryCount() : 0)
+                .arg(m_enamdictDict->entryCount()), 5000);
+      } else {
+        qDebug() << "Failed to load ENAMDICT:" << nameDictPath;
+        delete m_enamdictDict;
+        m_enamdictDict = nullptr;
       }
-      statusBar()->showMessage(
-          tr("Dictionaries loaded: EDICT %1, ENAMDICT %2 entries")
-              .arg(m_edictDict ? m_edictDict->entryCount() : 0)
-              .arg(m_enamdictDict->entryCount()), 5000);
-    } else {
-      qDebug() << "Failed to load ENAMDICT:" << nameDictPath;
-      delete m_enamdictDict;
-      m_enamdictDict = nullptr;
     }
+  }
+
+  // --- Load enabled custom dictionaries ---
+  QVector<DictionaryLookup::ExtraDictionary> extras;
+  for (const DictionaryConfigEntry &e : config) {
+    if (e.kind != DictionaryConfigEntry::KIND_CUSTOM || !e.enabled) continue;
+    EdictDictionary *custom = new EdictDictionary();
+    if (custom->loadFromFile(e.path)) {
+      m_customDicts.append({e.name, e.path, custom});
+      extras.append({e.name, custom});
+      if (!m_wnnDict && !m_edictDict) {
+        m_textEdit->setDictionary(custom);
+      }
+    } else {
+      qDebug() << "Failed to load custom dictionary:" << e.path;
+      delete custom;
+    }
+  }
+
+  if (m_dictLookup) {
+    m_dictLookup->setExtraDictionaries(extras);
   }
 }
 
@@ -1131,8 +1226,10 @@ void MainWindow::loadDictionaryFromFile() {
 
     // Persist chosen dictionary path & folder for future launches
     QSettings settings("JWPce", "JWPQt");
+    settings.setValue("dict/edictEnabled", true);
     settings.setValue("paths/edict", fileName);
     settings.setValue("paths/dictDir", QFileInfo(fileName).absolutePath());
+    m_edictLoadedPath = fileName;
 
     // Also try loading ENAMDICT from the newly configured folder if not yet loaded
     if (!m_enamdictDict) {

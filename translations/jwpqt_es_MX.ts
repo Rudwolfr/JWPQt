@@ -1,6 +1,188 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="es_MX">
     <context>
+        <name>DictionariesDialog</name>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="23" />
+            <source>Dictionaries</source>
+            <translation>Diccionarios</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="142" />
+            <source>Check or uncheck dictionaries to enable or disable them. Disabled dictionaries are skipped during startup and searches.</source>
+            <translation>Marque o desmarque los diccionarios para habilitarlos o deshabilitarlos. Los diccionarios deshabilitados se omiten al iniciar y en las búsquedas.</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="153" />
+            <source>Dictionary</source>
+            <translation>Diccionario</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="153" />
+            <source>Type</source>
+            <translation>Tipo</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="153" />
+            <source>Status</source>
+            <translation>Estado</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="153" />
+            <source>File / Path</source>
+            <translation>Archivo / Ruta</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="173" />
+            <source>&amp;Add...</source>
+            <translation>&amp;Agregar...</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="174" />
+            <source>Add a custom EDICT-format dictionary file</source>
+            <translation>Agregar un archivo de diccionario personalizado en formato EDICT</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="178" />
+            <source>&amp;Remove</source>
+            <translation>&amp;Quitar</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="179" />
+            <source>Remove the selected custom dictionary</source>
+            <translation>Quitar el diccionario personalizado seleccionado</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="186" />
+            <source>&amp;Path...</source>
+            <translation>&amp;Ruta...</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="187" />
+            <source>Select dictionary file path</source>
+            <translation>Seleccionar la ruta del archivo de diccionario</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="192" />
+            <source>Auto Path</source>
+            <translation>Ruta automática</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="193" />
+            <source>Reset built-in dictionary to auto-detect</source>
+            <translation>Restablecer diccionario integrado a detección automática</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="200" />
+            <source>Move &amp;Up</source>
+            <translation>&amp;Subir</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="204" />
+            <source>Move &amp;Down</source>
+            <translation>&amp;Bajar</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="210" />
+            <source>Enable All</source>
+            <translation>Habilitar todos</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="215" />
+            <source>Disable All</source>
+            <translation>Deshabilitar todos</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="252" />
+            <source>EDICT</source>
+            <translation>EDICT</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="253" />
+            <source>Names</source>
+            <translation>Nombres</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="254" />
+            <source>Conversion</source>
+            <translation>Conversión</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="255" />
+            <source>Custom</source>
+            <translation>Personalizado</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="261" />
+            <location filename="../dictionariesdialog.cpp" line="333" />
+            <source>Disabled</source>
+            <translation>Deshabilitado</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="265" />
+            <location filename="../dictionariesdialog.cpp" line="337" />
+            <source>Loaded (%1)</source>
+            <translation>Cargado (%1)</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="267" />
+            <location filename="../dictionariesdialog.cpp" line="338" />
+            <source>Loaded</source>
+            <translation>Cargado</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="271" />
+            <location filename="../dictionariesdialog.cpp" line="341" />
+            <source>Not loaded</source>
+            <translation>No cargado</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="279" />
+            <source>(Auto-detect)</source>
+            <translation>(Detección automática)</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="280" />
+            <source>(Auto) %1</source>
+            <translation>(Auto) %1</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="353" />
+            <source>Add EDICT-Format Dictionary</source>
+            <translation>Agregar diccionario en formato EDICT</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="355" />
+            <source>Dictionary Files (edict* enamdict* *.dict *.dic *.txt);;All Files (*)</source>
+            <translation>Archivos de diccionario (edict* enamdict* *.dict *.dic *.txt);;Todos los archivos (*)</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="365" />
+            <source>Dictionary Name</source>
+            <translation>Nombre del diccionario</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="366" />
+            <source>Display name for this dictionary:</source>
+            <translation>Nombre para mostrar de este diccionario:</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="401" />
+            <source>Dictionary Files (*);;All Files (*)</source>
+            <translation>Archivos de diccionario (*);;Todos los archivos (*)</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="403" />
+            <source>WNN Data (wnn.dat *.dat);;All Files (*)</source>
+            <translation>Datos WNN (wnn.dat *.dat);;Todos los archivos (*)</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="407" />
+            <source>Select Dictionary File</source>
+            <translation>Seleccionar archivo de diccionario</translation>
+        </message>
+    </context>
+    <context>
         <name>DictionaryLookup</name>
         <message>
             <location filename="../dictionarylookup.cpp" line="62" />
@@ -63,37 +245,41 @@
             <translation>Listo</translation>
         </message>
         <message>
-            <location filename="../dictionarylookup.cpp" line="172" />
+            <location filename="../dictionarylookup.cpp" line="176" />
             <source>Include ENAMDICT name search (%1 entries)</source>
             <translation>Incluir búsqueda de nombres ENAMDICT (%1 entradas)</translation>
         </message>
         <message>
-            <location filename="../dictionarylookup.cpp" line="175" />
+            <location filename="../dictionarylookup.cpp" line="179" />
             <source>ENAMDICT not loaded</source>
             <translation>ENAMDICT no cargado</translation>
         </message>
         <message>
-            <location filename="../dictionarylookup.cpp" line="204" />
-            <source>No dictionary loaded — use Tools → Load Dictionary... or place 'edict' beside the executable</source>
-            <translation>No hay diccionario cargado — use Herramientas → Cargar diccionario... o coloque 'edict' junto al ejecutable</translation>
+            <location filename="../dictionarylookup.cpp" line="208" />
+            <source>No enabled dictionaries — check Tools → Dictionaries... or place 'edict' beside the executable</source>
+            <translation>No hay diccionarios habilitados — revise Herramientas → Diccionarios... o coloque 'edict' junto al ejecutable</translation>
         </message>
         <message>
-            <location filename="../dictionarylookup.cpp" line="211" />
+            <source>No dictionary loaded — use Tools → Load Dictionary... or place 'edict' beside the executable</source>
+            <translation type="vanished">No hay diccionario cargado — use Herramientas → Cargar diccionario... o coloque 'edict' junto al ejecutable</translation>
+        </message>
+        <message>
+            <location filename="../dictionarylookup.cpp" line="215" />
             <source>Enter a search term</source>
             <translation>Ingrese un término de búsqueda</translation>
         </message>
         <message>
-            <location filename="../dictionarylookup.cpp" line="263" />
+            <location filename="../dictionarylookup.cpp" line="297" />
             <source>━━━ Names (ENAMDICT) ━━━</source>
             <translation>━━━ Nombres propios (ENAMDICT) ━━━</translation>
         </message>
         <message>
-            <location filename="../dictionarylookup.cpp" line="290" />
+            <location filename="../dictionarylookup.cpp" line="324" />
             <source>%1 word(s), %2 name(s) found</source>
             <translation>%1 palabra(s), %2 nombre(s) encontrado(s)</translation>
         </message>
         <message>
-            <location filename="../dictionarylookup.cpp" line="293" />
+            <location filename="../dictionarylookup.cpp" line="327" />
             <source>%1 result(s) found</source>
             <translation>%1 resultado(s) encontrado(s)</translation>
         </message>
@@ -294,77 +480,77 @@
     <context>
         <name>KanjiCountDialog</name>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="35" />
+            <location filename="../kanjicountdialog.cpp" line="36" />
             <source>Kanji Count</source>
             <translation>Conteo de kanji</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="48" />
+            <location filename="../kanjicountdialog.cpp" line="49" />
             <source>Display Options</source>
             <translation>Opciones de visualización</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="51" />
+            <location filename="../kanjicountdialog.cpp" line="52" />
             <source>Frequency</source>
             <translation>Frecuencia</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="52" />
+            <location filename="../kanjicountdialog.cpp" line="53" />
             <source>On-yomi</source>
             <translation>Lectura On</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="53" />
+            <location filename="../kanjicountdialog.cpp" line="54" />
             <source>Kun-yomi</source>
             <translation>Lectura Kun</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="54" />
+            <location filename="../kanjicountdialog.cpp" line="55" />
             <source>Meanings</source>
             <translation>Significados</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="82" />
+            <location filename="../kanjicountdialog.cpp" line="83" />
             <source>Statistics</source>
             <translation>Estadísticas</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="92" />
+            <location filename="../kanjicountdialog.cpp" line="93" />
             <source>Total characters:</source>
             <translation>Caracteres totales:</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="93" />
+            <location filename="../kanjicountdialog.cpp" line="94" />
             <source>Kanji:</source>
             <translation>Kanji:</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="94" />
+            <location filename="../kanjicountdialog.cpp" line="95" />
             <source>Unique kanji:</source>
             <translation>Kanji únicos:</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="95" />
+            <location filename="../kanjicountdialog.cpp" line="96" />
             <source>Hiragana:</source>
             <translation>Hiragana:</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="96" />
+            <location filename="../kanjicountdialog.cpp" line="97" />
             <source>Katakana:</source>
             <translation>Katakana:</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="97" />
+            <location filename="../kanjicountdialog.cpp" line="98" />
             <source>ASCII:</source>
             <translation>ASCII:</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="98" />
+            <location filename="../kanjicountdialog.cpp" line="99" />
             <source>Full-width:</source>
             <translation>Ancho completo:</translation>
         </message>
         <message>
-            <location filename="../kanjicountdialog.cpp" line="99" />
+            <location filename="../kanjicountdialog.cpp" line="100" />
             <source>Other:</source>
             <translation>Otros:</translation>
         </message>
@@ -960,463 +1146,473 @@
             <translation>&amp;Acerca de JWPce...</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="175" />
+            <location filename="../mainwindow.cpp" line="182" />
             <source>&amp;Print...</source>
             <translation>&amp;Imprimir...</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="177" />
+            <location filename="../mainwindow.cpp" line="184" />
             <source>Print the current document</source>
             <translation>Imprimir el documento actual</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="181" />
+            <location filename="../mainwindow.cpp" line="188" />
             <source>Print Pre&amp;view...</source>
             <translation>&amp;Vista previa de impresión...</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="182" />
+            <location filename="../mainwindow.cpp" line="189" />
             <source>Preview printed pages</source>
             <translation>Previsualizar páginas antes de imprimir</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="186" />
+            <location filename="../mainwindow.cpp" line="193" />
             <source>Recent &amp;Files</source>
             <translation>Archivos &amp;recientes</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="207" />
+            <location filename="../mainwindow.cpp" line="214" />
             <source>&amp;Convert</source>
             <translation>&amp;Convertir</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="208" />
+            <location filename="../mainwindow.cpp" line="215" />
             <source>To &amp;Hiragana</source>
             <translation>A &amp;Hiragana</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="209" />
+            <location filename="../mainwindow.cpp" line="216" />
             <source>Convert selected katakana or romaji to hiragana</source>
             <translation>Convertir katakana o romaji seleccionado a hiragana</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="213" />
+            <location filename="../mainwindow.cpp" line="220" />
             <source>To &amp;Katakana</source>
             <translation>A &amp;Katakana</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="214" />
+            <location filename="../mainwindow.cpp" line="221" />
             <source>Convert selected hiragana or romaji to katakana</source>
             <translation>Convertir hiragana o romaji seleccionado a katakana</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="220" />
+            <location filename="../mainwindow.cpp" line="227" />
             <source>To &amp;Full-Width (JASCII)</source>
             <translation>A ancho &amp;completo (JASCII)</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="221" />
+            <location filename="../mainwindow.cpp" line="228" />
             <source>Convert selected half-width ASCII to full-width</source>
             <translation>Convertir ASCII de medio ancho a ancho completo</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="225" />
+            <location filename="../mainwindow.cpp" line="232" />
             <source>To H&amp;alf-Width (ASCII)</source>
             <translation>A &amp;medio ancho (ASCII)</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="226" />
+            <location filename="../mainwindow.cpp" line="233" />
             <source>Convert selected full-width ASCII to half-width</source>
             <translation>Convertir ASCII de ancho completo a medio ancho</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="247" />
+            <location filename="../mainwindow.cpp" line="254" />
             <source>F5</source>
             <translation>F5</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="248" />
+            <location filename="../mainwindow.cpp" line="255" />
             <source>F6</source>
             <translation>F6</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="272" />
+            <location filename="../mainwindow.cpp" line="279" />
             <source>More &amp;Info…</source>
             <translation>&amp;Más información…</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="273" />
+            <location filename="../mainwindow.cpp" line="280" />
             <source>Show all dictionary reference fields for the current kanji</source>
             <translation>Mostrar todas las referencias de diccionario del kanji actual</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="280" />
+            <location filename="../mainwindow.cpp" line="287" />
             <source>&amp;Dictionary Lookup...</source>
             <translation>&amp;Búsqueda en diccionario...</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="281" />
+            <location filename="../mainwindow.cpp" line="288" />
             <source>Ctrl+D</source>
             <translation>Ctrl+D</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="282" />
+            <location filename="../mainwindow.cpp" line="289" />
             <source>Open EDICT dictionary lookup panel</source>
             <translation>Abrir el panel de búsqueda en el diccionario EDICT</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="285" />
+            <location filename="../mainwindow.cpp" line="292" />
             <source>Lookup &amp;Selection in Dictionary</source>
             <translation>Buscar &amp;selección en diccionario</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="286" />
+            <location filename="../mainwindow.cpp" line="293" />
             <source>Ctrl+Shift+D</source>
             <translation>Ctrl+Shift+D</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="287" />
+            <location filename="../mainwindow.cpp" line="294" />
             <source>Look up selected text or character at cursor in Dictionary Lookup</source>
             <translation>Buscar el texto seleccionado o el carácter bajo el cursor en el diccionario</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="307" />
+            <location filename="../mainwindow.cpp" line="297" />
+            <source>D&amp;ictionaries...</source>
+            <translation>D&amp;iccionarios...</translation>
+        </message>
+        <message>
+            <location filename="../mainwindow.cpp" line="298" />
+            <source>Enable, disable, or add dictionaries</source>
+            <translation>Habilitar, deshabilitar o agregar diccionarios</translation>
+        </message>
+        <message>
+            <location filename="../mainwindow.cpp" line="320" />
             <source>Kanji</source>
             <translation>Kanji</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="311" />
+            <location filename="../mainwindow.cpp" line="324" />
             <source>Line 1, Col 1</source>
             <translation>Línea 1, Col 1</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="315" />
-            <location filename="../mainwindow.cpp" line="425" />
+            <location filename="../mainwindow.cpp" line="328" />
+            <location filename="../mainwindow.cpp" line="438" />
             <source>Unnamed</source>
             <translation>Sin título</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="318" />
+            <location filename="../mainwindow.cpp" line="331" />
             <source>Ready</source>
             <translation>Listo</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="409" />
+            <location filename="../mainwindow.cpp" line="422" />
             <source>JWPce</source>
             <translation>JWPce</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="410" />
+            <location filename="../mainwindow.cpp" line="423" />
             <source>The document has been modified.
 Do you want to save your changes?</source>
             <translation>El documento ha sido modificado.
 ¿Desea guardar los cambios?</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="427" />
+            <location filename="../mainwindow.cpp" line="440" />
             <source>JWPce - %1[*]</source>
             <translation>JWPce - %1[*]</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="435" />
+            <location filename="../mainwindow.cpp" line="448" />
             <source>Line %1, Col %2</source>
             <translation>Línea %1, Col %2</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="458" />
+            <location filename="../mainwindow.cpp" line="471" />
             <source>(No recent files)</source>
             <translation>(Sin archivos recientes)</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="477" />
+            <location filename="../mainwindow.cpp" line="490" />
             <source>Clear Recent Files</source>
             <translation>Limpiar archivos recientes</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="506" />
+            <location filename="../mainwindow.cpp" line="519" />
             <source>New file created</source>
             <translation>Archivo nuevo creado</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="515" />
+            <location filename="../mainwindow.cpp" line="528" />
             <source>Open File</source>
             <translation>Abrir archivo</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="516" />
+            <location filename="../mainwindow.cpp" line="529" />
             <source>JWP Files (*.jwp *.jce);;Text Files (*.txt);;UTF-8 (*.txt);;All Files (*)</source>
             <translation>Archivos JWP (*.jwp *.jce);;Archivos de texto (*.txt);;UTF-8 (*.txt);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="537" />
+            <location filename="../mainwindow.cpp" line="550" />
             <source>File saved: %1</source>
             <translation>Archivo guardado: %1</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="539" />
-            <location filename="../mainwindow.cpp" line="592" />
+            <location filename="../mainwindow.cpp" line="552" />
+            <location filename="../mainwindow.cpp" line="605" />
             <source>Error</source>
             <translation>Error</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="540" />
-            <location filename="../mainwindow.cpp" line="593" />
+            <location filename="../mainwindow.cpp" line="553" />
+            <location filename="../mainwindow.cpp" line="606" />
             <source>Could not save file: %1</source>
             <translation>No se pudo guardar el archivo: %1</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="549" />
+            <location filename="../mainwindow.cpp" line="562" />
             <source>UTF-8 Text (*.txt)</source>
             <translation>Texto UTF-8 (*.txt)</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="550" />
+            <location filename="../mainwindow.cpp" line="563" />
             <source>JWP Format (*.jwp)</source>
             <translation>Formato JWP (*.jwp)</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="551" />
+            <location filename="../mainwindow.cpp" line="564" />
             <source>Shift-JIS (*.txt)</source>
             <translation>Shift-JIS (*.txt)</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="552" />
+            <location filename="../mainwindow.cpp" line="565" />
             <source>EUC-JP (*.txt)</source>
             <translation>EUC-JP (*.txt)</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="553" />
+            <location filename="../mainwindow.cpp" line="566" />
             <source>All Files (*)</source>
             <translation>Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="563" />
+            <location filename="../mainwindow.cpp" line="576" />
             <source>Save File</source>
             <translation>Guardar archivo</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="590" />
+            <location filename="../mainwindow.cpp" line="603" />
             <source>File saved as: %1</source>
             <translation>Archivo guardado como: %1</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="600" />
+            <location filename="../mainwindow.cpp" line="613" />
             <source>Print Document</source>
             <translation>Imprimir documento</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="603" />
+            <location filename="../mainwindow.cpp" line="616" />
             <source>Document sent to printer</source>
             <translation>Documento enviado a la impresora</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="610" />
+            <location filename="../mainwindow.cpp" line="623" />
             <source>Print Preview</source>
             <translation>Vista previa de impresión</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="626" />
+            <location filename="../mainwindow.cpp" line="639" />
             <source>File closed</source>
             <translation>Archivo cerrado</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="657" />
+            <location filename="../mainwindow.cpp" line="670" />
             <source>Not found: %1</source>
             <translation>No encontrado: %1</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="668" />
+            <location filename="../mainwindow.cpp" line="681" />
             <source>Replaced %1 occurrence(s)</source>
             <translation>Se reemplazaron %1 coincidencia(s)</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="684" />
+            <location filename="../mainwindow.cpp" line="697" />
             <source>Converted to Hiragana</source>
             <translation>Convertido a Hiragana</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="689" />
+            <location filename="../mainwindow.cpp" line="702" />
             <source>Converted to Katakana</source>
             <translation>Convertido a Katakana</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="694" />
+            <location filename="../mainwindow.cpp" line="707" />
             <source>Converted to Full-Width</source>
             <translation>Convertido a ancho completo</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="699" />
+            <location filename="../mainwindow.cpp" line="712" />
             <source>Converted to Half-Width</source>
             <translation>Convertido a medio ancho</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="725" />
+            <location filename="../mainwindow.cpp" line="738" />
             <source>Switched to Kanji mode</source>
             <translation>Cambiado a modo Kanji</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="730" />
+            <location filename="../mainwindow.cpp" line="743" />
             <source>Switched to ASCII mode</source>
             <translation>Cambiado a modo ASCII</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="735" />
+            <location filename="../mainwindow.cpp" line="748" />
             <source>Switched to JASCII mode</source>
             <translation>Cambiado a modo JASCII</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="768" />
+            <location filename="../mainwindow.cpp" line="788" />
             <source>Dictionary Lookup opened</source>
             <translation>Panel de diccionario abierto</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="776" />
+            <location filename="../mainwindow.cpp" line="796" />
             <source>Dictionary lookup: %1</source>
             <translation>Búsqueda en diccionario: %1</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="839" />
+            <location filename="../mainwindow.cpp" line="859" />
             <source>Kanji Info panel opened</source>
             <translation>Panel de información de kanji abierto</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="874" />
+            <location filename="../mainwindow.cpp" line="894" />
             <source>More Info dialog opened</source>
             <translation>Diálogo de más información abierto</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="885" />
+            <location filename="../mainwindow.cpp" line="905" />
             <source>Radical Lookup</source>
             <translation>Búsqueda de radicales</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="886" />
+            <location filename="../mainwindow.cpp" line="906" />
             <source>kanjinfo.dat is not loaded. Radical Lookup requires the kanji database.</source>
             <translation>kanjinfo.dat no está cargado. La búsqueda de radicales requiere la base de datos de kanji.</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="907" />
+            <location filename="../mainwindow.cpp" line="927" />
             <source>Radical Lookup opened</source>
             <translation>Búsqueda de radicales abierta</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="936" />
+            <location filename="../mainwindow.cpp" line="956" />
             <source>Kanji Count</source>
             <translation>Conteo de kanji</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="937" />
+            <location filename="../mainwindow.cpp" line="957" />
             <source>The document is empty.</source>
             <translation>El documento está vacío.</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="977" />
+            <location filename="../mainwindow.cpp" line="999" />
             <source>Options saved</source>
             <translation>Opciones guardadas</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="982" />
+            <location filename="../mainwindow.cpp" line="1004" />
             <source>Language Changed</source>
             <translation>Idioma cambiado</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="983" />
+            <location filename="../mainwindow.cpp" line="1005" />
             <source>The interface language has been updated.
 Do you want to restart JWPce now to apply it to all menus and panels?</source>
             <translation>Se actualizó el idioma de la interfaz.
 ¿Desea reiniciar JWPce ahora para aplicarlo a todos los menús y paneles?</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="999" />
+            <location filename="../mainwindow.cpp" line="1021" />
             <source>About JWPce</source>
             <translation>Acerca de JWPce</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1000" />
+            <location filename="../mainwindow.cpp" line="1022" />
             <source>&lt;h2&gt;JWPce 1.67 Qt6&lt;/h2&gt;&lt;p&gt;Japanese Word Processor&lt;/p&gt;&lt;p&gt;Qt6 Migration of the original JWPce&lt;/p&gt;&lt;p&gt;Copyright &amp;copy; Glenn Rosenthal, 1998-2005&lt;/p&gt;&lt;p&gt;Free software under the GNU General Public License&lt;/p&gt;</source>
             <translation>&lt;h2&gt;JWPce 1.67 Qt6&lt;/h2&gt;&lt;p&gt;Procesador de texto japonés&lt;/p&gt;&lt;p&gt;Migración a Qt6 del JWPce original&lt;/p&gt;&lt;p&gt;Copyright &amp;copy; Glenn Rosenthal, 1998-2005&lt;/p&gt;&lt;p&gt;Software libre bajo la Licencia Pública General GNU (GPL)&lt;/p&gt;</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1029" />
+            <location filename="../mainwindow.cpp" line="1103" />
             <source>Loading WNN dictionary...</source>
             <translation>Cargando diccionario WNN...</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1037" />
+            <location filename="../mainwindow.cpp" line="1111" />
             <source>WNN dictionary loaded for kana-kanji conversion</source>
             <translation>Diccionario WNN cargado para conversión kana-kanji</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1051" />
+            <location filename="../mainwindow.cpp" line="1127" />
             <source>EDICT not found — using built-in dictionary (%1 words)</source>
             <translation>EDICT no encontrado — usando diccionario integrado (%1 palabras)</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1057" />
-            <location filename="../mainwindow.cpp" line="1121" />
+            <location filename="../mainwindow.cpp" line="1130" />
+            <location filename="../mainwindow.cpp" line="1216" />
             <source>Loading dictionary: %1</source>
             <translation>Cargando diccionario: %1</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1069" />
-            <location filename="../mainwindow.cpp" line="1154" />
+            <location filename="../mainwindow.cpp" line="1142" />
+            <location filename="../mainwindow.cpp" line="1251" />
             <source>Dictionary loaded: %1 entries</source>
             <translation>Diccionario cargado: %1 entradas</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1072" />
+            <location filename="../mainwindow.cpp" line="1145" />
             <source>Failed to load dictionary: %1</source>
             <translation>No se pudo cargar el diccionario: %1</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1085" />
+            <location filename="../mainwindow.cpp" line="1157" />
             <source>Loading names dictionary: %1</source>
             <translation>Cargando diccionario de nombres: %1</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1093" />
+            <location filename="../mainwindow.cpp" line="1166" />
             <source>Dictionaries loaded: EDICT %1, ENAMDICT %2 entries</source>
             <translation>Diccionarios cargados: EDICT %1, ENAMDICT %2 entradas</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1110" />
+            <location filename="../mainwindow.cpp" line="1205" />
             <source>Open Dictionary File</source>
             <translation>Abrir archivo de diccionario</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1111" />
+            <location filename="../mainwindow.cpp" line="1206" />
             <source>EDICT Files (edict edict2 enamdict *.dict *.dic *.txt);;All Files (*)</source>
             <translation>Archivos EDICT (edict edict2 enamdict *.dict *.dic *.txt);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1156" />
+            <location filename="../mainwindow.cpp" line="1253" />
             <source>Dictionary Error</source>
             <translation>Error de diccionario</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1157" />
+            <location filename="../mainwindow.cpp" line="1254" />
             <source>Could not load dictionary file:
 %1</source>
             <translation>No se pudo cargar el archivo de diccionario:
 %1</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1158" />
+            <location filename="../mainwindow.cpp" line="1255" />
             <source>Dictionary load failed</source>
             <translation>Error al cargar el diccionario</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1170" />
+            <location filename="../mainwindow.cpp" line="1267" />
             <source>File not found: %1</source>
             <translation>Archivo no encontrado: %1</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1186" />
+            <location filename="../mainwindow.cpp" line="1283" />
             <source>File loaded: %1</source>
             <translation>Archivo cargado: %1</translation>
         </message>
         <message>
-            <location filename="../mainwindow.cpp" line="1189" />
+            <location filename="../mainwindow.cpp" line="1286" />
             <source>Could not open file: %1</source>
             <translation>No se pudo abrir el archivo: %1</translation>
         </message>
@@ -1674,141 +1870,165 @@ Do you want to restart JWPce now to apply it to all menus and panels?</source>
         </message>
         <message>
             <location filename="../optionsdialog.cpp" line="191" />
-            <source>Loaded Dictionaries</source>
-            <translation>Diccionarios cargados</translation>
+            <source>Enabled &amp; Loaded Dictionaries</source>
+            <translation>Diccionarios habilitados y cargados</translation>
         </message>
         <message>
             <location filename="../optionsdialog.cpp" line="195" />
+            <source>Enable EDICT (Main Japanese-English dictionary)</source>
+            <translation>Habilitar EDICT (diccionario principal japonés-inglés)</translation>
+        </message>
+        <message>
+            <location filename="../optionsdialog.cpp" line="197" />
+            <source>Enable ENAMDICT (Proper names dictionary)</source>
+            <translation>Habilitar ENAMDICT (diccionario de nombres propios)</translation>
+        </message>
+        <message>
+            <location filename="../optionsdialog.cpp" line="199" />
+            <source>Enable WNN (Kana-to-Kanji conversion)</source>
+            <translation>Habilitar WNN (conversión kana a kanji)</translation>
+        </message>
+        <message>
+            <source>Loaded Dictionaries</source>
+            <translation type="vanished">Diccionarios cargados</translation>
+        </message>
+        <message>
+            <location filename="../optionsdialog.cpp" line="206" />
             <source>EDICT: %1</source>
             <translation>EDICT: %1</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="197" />
-            <location filename="../optionsdialog.cpp" line="201" />
+            <location filename="../optionsdialog.cpp" line="208" />
+            <location filename="../optionsdialog.cpp" line="212" />
             <source>%1 entries</source>
             <translation>%1 entradas</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="198" />
-            <location filename="../optionsdialog.cpp" line="202" />
-            <location filename="../optionsdialog.cpp" line="204" />
-            <location filename="../optionsdialog.cpp" line="206" />
+            <location filename="../optionsdialog.cpp" line="209" />
+            <location filename="../optionsdialog.cpp" line="213" />
+            <location filename="../optionsdialog.cpp" line="215" />
+            <location filename="../optionsdialog.cpp" line="217" />
             <source>Not loaded</source>
             <translation>No cargado</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="199" />
+            <location filename="../optionsdialog.cpp" line="210" />
             <source>ENAMDICT: %1</source>
             <translation>ENAMDICT: %1</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="203" />
+            <location filename="../optionsdialog.cpp" line="214" />
             <source>WNN Conversion: %1</source>
             <translation>Conversión WNN: %1</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="204" />
-            <location filename="../optionsdialog.cpp" line="206" />
+            <location filename="../optionsdialog.cpp" line="215" />
+            <location filename="../optionsdialog.cpp" line="217" />
             <source>Loaded</source>
             <translation>Cargado</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="205" />
+            <location filename="../optionsdialog.cpp" line="216" />
             <source>Kanji Info (kanjinfo.dat): %1</source>
             <translation>Info de kanji (kanjinfo.dat): %1</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="211" />
+            <location filename="../optionsdialog.cpp" line="224" />
             <source>Reload Dictionaries Now</source>
             <translation>Recargar diccionarios ahora</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="228" />
+            <location filename="../optionsdialog.cpp" line="231" />
+            <source>Manage Dictionaries...</source>
+            <translation>Administrar diccionarios...</translation>
+        </message>
+        <message>
+            <location filename="../optionsdialog.cpp" line="249" />
             <source>Leave a field blank to auto-detect from standard locations (application directory, dict/ subfolder, user home, etc.).</source>
             <translation>Deje un campo vacío para detectar automáticamente desde las rutas estándar (carpeta de la aplicación, subcarpeta dict/, carpeta de usuario, etc.).</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="235" />
+            <location filename="../optionsdialog.cpp" line="256" />
             <source>Dictionary &amp; Database Paths</source>
             <translation>Rutas de diccionarios y bases de datos</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="251" />
+            <location filename="../optionsdialog.cpp" line="272" />
             <source>Browse...</source>
             <translation>Examinar...</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="257" />
+            <location filename="../optionsdialog.cpp" line="278" />
             <source>Dictionary folder:</source>
             <translation>Carpeta de diccionarios:</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="258" />
+            <location filename="../optionsdialog.cpp" line="279" />
             <source>Auto-detect</source>
             <translation>Detección automática</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="260" />
+            <location filename="../optionsdialog.cpp" line="281" />
             <source>EDICT file:</source>
             <translation>Archivo EDICT:</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="261" />
+            <location filename="../optionsdialog.cpp" line="282" />
             <source>Auto-detect (edict / edict2)</source>
             <translation>Detección automática (edict / edict2)</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="263" />
+            <location filename="../optionsdialog.cpp" line="284" />
             <source>ENAMDICT file:</source>
             <translation>Archivo ENAMDICT:</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="264" />
+            <location filename="../optionsdialog.cpp" line="285" />
             <source>Auto-detect (enamdict)</source>
             <translation>Detección automática (enamdict)</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="266" />
+            <location filename="../optionsdialog.cpp" line="287" />
             <source>kanjinfo.dat:</source>
             <translation>kanjinfo.dat:</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="267" />
+            <location filename="../optionsdialog.cpp" line="288" />
             <source>Auto-detect (kanjinfo.dat)</source>
             <translation>Detección automática (kanjinfo.dat)</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="437" />
+            <location filename="../optionsdialog.cpp" line="481" />
             <source>Select Dictionary Directory</source>
             <translation>Seleccionar carpeta de diccionarios</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="447" />
+            <location filename="../optionsdialog.cpp" line="491" />
             <source>Select EDICT Dictionary File</source>
             <translation>Seleccionar archivo de diccionario EDICT</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="448" />
+            <location filename="../optionsdialog.cpp" line="492" />
             <source>EDICT Files (edict edict2 *.dict *.dic *.txt);;All Files (*)</source>
             <translation>Archivos EDICT (edict edict2 *.dict *.dic *.txt);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="458" />
+            <location filename="../optionsdialog.cpp" line="502" />
             <source>Select ENAMDICT Names Dictionary File</source>
             <translation>Seleccionar archivo de diccionario de nombres ENAMDICT</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="459" />
+            <location filename="../optionsdialog.cpp" line="503" />
             <source>ENAMDICT Files (enamdict enamdict2 *.dict *.dic *.txt);;All Files (*)</source>
             <translation>Archivos ENAMDICT (enamdict enamdict2 *.dict *.dic *.txt);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="469" />
+            <location filename="../optionsdialog.cpp" line="513" />
             <source>Select kanjinfo.dat Database</source>
             <translation>Seleccionar base de datos kanjinfo.dat</translation>
         </message>
         <message>
-            <location filename="../optionsdialog.cpp" line="470" />
+            <location filename="../optionsdialog.cpp" line="514" />
             <source>Kanji Info Database (kanjinfo.dat *.dat);;All Files (*)</source>
             <translation>Base de datos de kanji (kanjinfo.dat *.dat);;Todos los archivos (*)</translation>
         </message>
@@ -1816,83 +2036,83 @@ Do you want to restart JWPce now to apply it to all menus and panels?</source>
     <context>
         <name>QObject</name>
         <message>
-            <location filename="../filemanager.cpp" line="198" />
+            <location filename="../filemanager.cpp" line="217" />
             <source>Cannot open file for reading</source>
             <translation>No se puede abrir el archivo para lectura</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="273" />
+            <location filename="../filemanager.cpp" line="292" />
             <source>Cannot open file for writing</source>
             <translation>No se puede abrir el archivo para escritura</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="341" />
+            <location filename="../filemanager.cpp" line="360" />
             <source>Unnamed</source>
             <translation>Sin título</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="343" />
+            <location filename="../filemanager.cpp" line="362" />
             <location filename="../kanjinfodata.cpp" line="616" />
             <source>ASCII</source>
             <translation>ASCII</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="345" />
+            <location filename="../filemanager.cpp" line="364" />
             <source>Unicode (UTF-16)</source>
             <translation>Unicode (UTF-16)</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="347" />
+            <location filename="../filemanager.cpp" line="366" />
             <source>UTF-8</source>
             <translation>UTF-8</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="349" />
+            <location filename="../filemanager.cpp" line="368" />
             <source>UTF-7</source>
             <translation>UTF-7</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="351" />
+            <location filename="../filemanager.cpp" line="370" />
             <source>Shift-JIS</source>
             <translation>Shift-JIS</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="353" />
+            <location filename="../filemanager.cpp" line="372" />
             <source>EUC-JP</source>
             <translation>EUC-JP</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="355" />
+            <location filename="../filemanager.cpp" line="374" />
             <source>New JIS</source>
             <translation>JIS nuevo</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="357" />
+            <location filename="../filemanager.cpp" line="376" />
             <source>Old JIS</source>
             <translation>JIS antiguo</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="359" />
+            <location filename="../filemanager.cpp" line="378" />
             <source>NEC JIS</source>
             <translation>NEC JIS</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="361" />
+            <location filename="../filemanager.cpp" line="380" />
             <source>JWP Format</source>
             <translation>Formato JWP</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="363" />
+            <location filename="../filemanager.cpp" line="382" />
             <source>JCE Format</source>
             <translation>Formato JCE</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="365" />
+            <location filename="../filemanager.cpp" line="384" />
             <source>JFC Format</source>
             <translation>Formato JFC</translation>
         </message>
         <message>
-            <location filename="../filemanager.cpp" line="367" />
+            <location filename="../filemanager.cpp" line="386" />
             <source>Auto-detect</source>
             <translation>Detección automática</translation>
         </message>
@@ -2156,103 +2376,118 @@ Do you want to restart JWPce now to apply it to all menus and panels?</source>
             <source>Busy People</source>
             <translation>Busy People</translation>
         </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="45" />
+            <source>EDICT (Main Japanese-English)</source>
+            <translation>EDICT (Principal japonés-inglés)</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="54" />
+            <source>ENAMDICT (Proper Names)</source>
+            <translation>ENAMDICT (Nombres propios)</translation>
+        </message>
+        <message>
+            <location filename="../dictionariesdialog.cpp" line="63" />
+            <source>WNN (Kana-to-Kanji Conversion)</source>
+            <translation>WNN (Conversión kana a kanji)</translation>
+        </message>
     </context>
     <context>
         <name>RadicalLookup</name>
         <message>
-            <location filename="../radicallookup.cpp" line="56" />
+            <location filename="../radicallookup.cpp" line="57" />
             <source>Radical Lookup</source>
             <translation>Búsqueda de radicales</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="127" />
+            <location filename="../radicallookup.cpp" line="128" />
             <source>Select radicals (click to toggle):</source>
             <translation>Seleccione radicales (clic para activar/desactivar):</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="157" />
+            <location filename="../radicallookup.cpp" line="158" />
             <source>Clear Selection</source>
             <translation>Limpiar selección</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="163" />
+            <location filename="../radicallookup.cpp" line="164" />
             <source>Filter by total strokes:</source>
             <translation>Filtrar por total de trazos:</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="167" />
+            <location filename="../radicallookup.cpp" line="168" />
             <source>Any</source>
             <translation>Cualquiera</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="175" />
-            <location filename="../radicallookup.cpp" line="378" />
-            <location filename="../radicallookup.cpp" line="401" />
+            <location filename="../radicallookup.cpp" line="176" />
+            <location filename="../radicallookup.cpp" line="379" />
+            <location filename="../radicallookup.cpp" line="402" />
             <source>Select a radical to begin</source>
             <translation>Seleccione un radical para comenzar</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="186" />
+            <location filename="../radicallookup.cpp" line="187" />
             <source>Matching kanji (double-click to insert):</source>
             <translation>Kanji coincidentes (doble clic para insertar):</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="228" />
+            <location filename="../radicallookup.cpp" line="229" />
             <source>Insert</source>
             <translation>Insertar</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="239" />
+            <location filename="../radicallookup.cpp" line="240" />
             <source>Close</source>
             <translation>Cerrar</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="277" />
+            <location filename="../radicallookup.cpp" line="278" />
             <source>%1 stroke%2</source>
             <translation>%1 trazo%2</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="306" />
+            <location filename="../radicallookup.cpp" line="307" />
             <source>Radical %1 (%2 strokes)</source>
             <translation>Radical %1 (%2 trazos)</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="462" />
+            <location filename="../radicallookup.cpp" line="463" />
             <source>U+%1  %2 strokes</source>
             <translation>U+%1  %2 trazos</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="471" />
+            <location filename="../radicallookup.cpp" line="472" />
             <source>%1 kanji found</source>
             <translation>%1 kanji encontrado(s)</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="493" />
+            <location filename="../radicallookup.cpp" line="494" />
             <source>Strokes: %1</source>
             <translation>Trazos: %1</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="496" />
+            <location filename="../radicallookup.cpp" line="497" />
             <source>Radical: %1 %2</source>
             <translation>Radical: %1 %2</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="499" />
+            <location filename="../radicallookup.cpp" line="500" />
             <source>Grade: %1</source>
             <translation>Grado: %1</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="503" />
+            <location filename="../radicallookup.cpp" line="504" />
             <source>On: %1</source>
             <translation>On: %1</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="505" />
+            <location filename="../radicallookup.cpp" line="506" />
             <source>Kun: %1</source>
             <translation>Kun: %1</translation>
         </message>
         <message>
-            <location filename="../radicallookup.cpp" line="510" />
+            <location filename="../radicallookup.cpp" line="511" />
             <source>U+%1</source>
             <translation>U+%1</translation>
         </message>

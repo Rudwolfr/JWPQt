@@ -29,6 +29,7 @@ SOURCES += \
     kanjicountdialog.cpp \
     findreplacedialog.cpp \
     dictionarylookup.cpp \
+    dictionariesdialog.cpp \
     wnndict.cpp \
     moreinfodialog.cpp \
     radicallookup.cpp \
@@ -55,6 +56,7 @@ HEADERS += \
     kanjicountdialog.h \
     findreplacedialog.h \
     dictionarylookup.h \
+    dictionariesdialog.h \
     wnndict.h \
     moreinfodialog.h \
     radicallookup.h \

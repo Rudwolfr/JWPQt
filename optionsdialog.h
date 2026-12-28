@@ -66,6 +66,11 @@ signals:
    */
   void reloadDictionariesRequested();
 
+  /**
+   * @brief Emitted when user clicks "Manage Dictionaries..."
+   */
+  void manageDictionariesRequested();
+
 private slots:
   void onAccept();
   void onApply();
@@ -107,8 +112,12 @@ private:
   QCheckBox *m_dictNamesDefaultCheck;
   QSpinBox *m_dictMaxResultsSpin;
   QCheckBox *m_dictAutoLoadCheck;
+  QCheckBox *m_enableEdictCheck;
+  QCheckBox *m_enableEnamdictCheck;
+  QCheckBox *m_enableWnnCheck;
   QLabel *m_dictStatusLabel;
   QPushButton *m_reloadDictsBtn;
+  QPushButton *m_manageDictsBtn;
 
   // --- Paths Tab ---
   QLineEdit *m_dictDirEdit;
@@ -122,6 +131,9 @@ private:
   QString m_origEdictPath;
   QString m_origEnamdictPath;
   QString m_origKanjiInfoPath;
+  bool m_origEdictEnabled;
+  bool m_origEnamdictEnabled;
+  bool m_origWnnEnabled;
 };
 
 #endif // OPTIONSDIALOG_H

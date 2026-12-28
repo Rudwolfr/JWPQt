@@ -1,6 +1,7 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
+#include "dictionariesdialog.h"
 #include "dictionarylookup.h"
 #include "edictdictionary.h"
 #include "filemanager.h"
@@ -82,6 +83,7 @@ private slots:
 
   // Tools menu actions
   void toolsDictionary();
+  void toolsDictionaries();
   void toolsLookupSelection();
   void toolsKanjiInfo();
   void toolsRadicalLookup();
@@ -124,6 +126,18 @@ private:
 
   // ENAMDICT names dictionary (loaded asynchronously on startup)
   EdictDictionary *m_enamdictDict;
+
+  // Custom enabled EDICT-format dictionaries
+  struct LoadedCustomDict {
+    QString name;
+    QString path;
+    EdictDictionary *dict = nullptr;
+  };
+  QVector<LoadedCustomDict> m_customDicts;
+
+  QString m_wnnLoadedPath;
+  QString m_edictLoadedPath;
+  QString m_enamdictLoadedPath;
 
   // Dictionary Lookup dock widget
   DictionaryLookup *m_dictLookup;

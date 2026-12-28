@@ -31,6 +31,7 @@ JWPQt/
 ├── edictdictionary.h/cpp    # Full EDICT/ENAMDICT dictionary
 ├── wnndict.h/cpp            # WNN kana-to-kanji conversion dictionary
 ├── dictionarylookup.h/cpp   # Dictionary lookup dock widget
+├── dictionariesdialog.h/cpp # JWPXP-style dictionary enable/disable & custom manager
 ├── candidatewindow.h/cpp    # Kanji candidate selection window
 ├── undostack.h/cpp          # Undo/redo system
 ├── jistable.h/cpp           # JIS character table
@@ -63,6 +64,7 @@ JWPQt/
 - Built-in simple dictionary (~100 words)
 - WNN dictionary for kana-to-kanji conversion (`wnn.dat` / `wnn.dix`)
 - EDICT / ENAMDICT external dictionary loading, lookup panel (`Ctrl+D`), and Lookup Selection (`Ctrl+Shift+D`)
+- Dictionary manager (`Tools → Dictionaries...`) to enable/disable EDICT, ENAMDICT, WNN, or add/reorder custom EDICT-format dictionaries (JWPXP style)
 - JIS character table
 - Kanji information panel (`kanjinfo.dat`) and More Info dialog
 - Kanji count dialog
